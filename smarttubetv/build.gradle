@@ -30,14 +30,8 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
 }
 
-// The first letter of the flavor name must be in uppercase
-if (new File("${projectDir}/google-services.json").exists() && getGradle().getStartParameter().getTaskRequests().toString().contains("Ststable")) { // ONLY ststable (Amlogic p291) - stbeta dihapus
-    // Google Services Gradle plugin (transforms google-services.json file)
-    apply plugin: 'com.google.gms.google-services'
-
-    // Apply the Crashlytics Gradle plugin
-    apply plugin: 'com.google.firebase.crashlytics'
-}
+// ONLY Amlogic p291: tanpa Google Services / Firebase Crashlytics.
+// Flavor stfdroid = versi F-Droid yang terbukti bisa jalan di mesin ini (build ber- Firebase crash saat startup).
 
 android {
     // FIX: Default interface methods are only supported starting with Android N (--min-api 24)
@@ -158,11 +152,11 @@ android {
     flavorDimensions "default"
 
     // NOTE: The main goal of prefixing a flavor is to group flavors' folders together
-    // ONLY Amlogic p291: hanya flavor ststable (org.smarttube.stable - yang terpasang di mesin ini).
-    // Hapus stbeta dan stfdroid (mesin/varian lain).
+    // ONLY Amlogic p291: hanya flavor stfdroid (app.smarttube.fdroid) - satu-satunya build
+    // yang terbukti bisa jalan di mesin ini (tanpa Google/Firebase). Hapus stbeta dan ststable.
     productFlavors {
-        ststable {
-            applicationId "org.smarttube.stable"
+        stfdroid {
+            applicationId "app.smarttube.fdroid"
             targetSdkVersion project.properties.compileSdkVersion
             // ONLY Amlogic p291: hanya armeabi-v7a
             ndk {
@@ -228,12 +222,7 @@ dependencies {
     implementation 'io.reactivex.rxjava2:rxandroid:' + rxAndroidVersion
     implementation 'io.reactivex.rxjava2:rxjava:' + rxJavaVersion
 
-    // Add the Firebase Crashlytics SDK.
-
-    // ONLY ststable (stbeta dihapus)
-    ststableImplementation('com.google.firebase:firebase-crashlytics:' + firebaseCrashlyticsVersion) {
-        transitive = true
-    }
+    // ONLY Amlogic p291: tanpa Firebase Crashlytics (flavor stfdroid = versi F-Droid yang bisa jalan)
 
     // debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.14'
 

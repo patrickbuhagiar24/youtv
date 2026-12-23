@@ -239,7 +239,7 @@ public class GDriveBackupManager {
 
     private String getAltPackageName() {
         String[] altPackages = Utils.KNOWN_PACKAGES;
-        // ONLY Amlogic p291: hanya 1 package (stable), tidak ada package alt lain.
+        // ONLY Amlogic p291: fallback jika hanya ada 1 package (tanpa package alt).
         if (altPackages.length < 2) {
             return mContext.getPackageName();
         }
