@@ -13,7 +13,7 @@ android {
     testOptions.unitTests.includeAndroidResources = true
 
     defaultConfig {
-        minSdkVersion project.properties.minSdkVersion
+        minSdkVersion 28 // ONLY Amlogic p291 (Android 9/API 28)
         targetSdkVersion project.properties.targetSdkVersion
         versionCode 10
         versionName "1.0.0"

@@ -511,13 +511,6 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
         //        option -> mPlayerTweaksData.setNetworkErrorFixingDisabled(option.isSelected()),
         //        mPlayerTweaksData.isNetworkErrorFixingDisabled()));
 
-        // Oculus Quest fix: back button not closing the activity
-        options.add(UiOptionItem.from(getContext().getString(R.string.oculus_quest_fix),
-                option -> {
-                    mPlayerTweaksData.setOculusQuestFixEnabled(option.isSelected());
-                    mRestartApp = true;
-                },
-                mPlayerTweaksData.isOculusQuestFixEnabled()));
 
         //options.add(UiOptionItem.from(getContext().getString(R.string.prefer_ipv4),
         //        getContext().getString(R.string.prefer_ipv4_desc),
