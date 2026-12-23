@@ -12,7 +12,7 @@ android {
     }
 
     defaultConfig {
-        minSdkVersion project.ext.minSdkVersion
+        minSdkVersion 28 // ONLY Amlogic p291 (Android 9/API 28)
         targetSdkVersion project.ext.targetSdkVersion
         versionCode 2
         versionName "0.2"
@@ -34,10 +34,9 @@ android {
     // more: https://proandroiddev.com/advanced-android-flavors-part-4-a-new-version-fc2ad80c01bb
     flavorDimensions "default"
 
+    // ONLY Amlogic p291: hanya ststable, hapus stbeta/stfdroid
     productFlavors {
-        stbeta {}
         ststable {}
-        stfdroid {}
     }
 }
 

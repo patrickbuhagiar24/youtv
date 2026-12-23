@@ -239,6 +239,10 @@ public class GDriveBackupManager {
 
     private String getAltPackageName() {
         String[] altPackages = Utils.KNOWN_PACKAGES;
+        // ONLY Amlogic p291: hanya 1 package (stable), tidak ada package alt lain.
+        if (altPackages.length < 2) {
+            return mContext.getPackageName();
+        }
         // TODO: don't hard code ids. show all existed.
         return mContext.getPackageName().equals(altPackages[0]) ? altPackages[1] : altPackages[0];
     }

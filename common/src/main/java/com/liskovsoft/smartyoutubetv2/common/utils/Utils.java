@@ -109,12 +109,10 @@ import okhttp3.Request;
 import okhttp3.Response;
 
 public class Utils {
+    // ONLY Amlogic p291: hanya package stable (org.smarttube.stable - yang terpasang di mesin ini).
+    // Hapus package beta/fdroid/legacy lain.
     public static final String[] KNOWN_PACKAGES = {
-            "com.liskovsoft.smarttubetv.beta",
-            "com.teamsmart.videomanager.tv",
-            "org.smarttube.beta",
             "org.smarttube.stable",
-            "app.smarttube.fdroid",
     };
     public static final String[] BACKUP_PREFS = {
             "yt_service_prefs.xml",

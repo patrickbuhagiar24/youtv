@@ -15,6 +15,11 @@ public class SplashActivity extends MotherActivity implements SplashView {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        // ONLY Amlogic p291: MotherActivity sudah menutup activity jika bukan mesin ini
+        if (isFinishing()) {
+            return;
+        }
+
         mNewIntent = getIntent();
 
         mPresenter = SplashPresenter.instance(this);
@@ -30,13 +35,17 @@ public class SplashActivity extends MotherActivity implements SplashView {
 
         mNewIntent = intent;
 
-        mPresenter.onViewInitialized();
+        if (mPresenter != null) {
+            mPresenter.onViewInitialized();
+        }
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        mPresenter.onViewDestroyed();
+        if (mPresenter != null) {
+            mPresenter.onViewDestroyed();
+        }
     }
 
     @Override

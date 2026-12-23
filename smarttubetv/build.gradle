@@ -31,8 +31,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 // The first letter of the flavor name must be in uppercase
-if (new File("${projectDir}/google-services.json").exists() && (getGradle().getStartParameter().getTaskRequests().toString().contains("Stbeta") ||
-        getGradle().getStartParameter().getTaskRequests().toString().contains("Ststable"))) {
+if (new File("${projectDir}/google-services.json").exists() && getGradle().getStartParameter().getTaskRequests().toString().contains("Ststable")) { // ONLY ststable (Amlogic p291) - stbeta dihapus
     // Google Services Gradle plugin (transforms google-services.json file)
     apply plugin: 'com.google.gms.google-services'
 
@@ -55,8 +54,15 @@ android {
     defaultConfig {
         // values linked with applicationId: searchable.searchSuggestAuthority, searchable.searchSuggestIntentData, VideoContract.CONTENT_AUTHORITY
         applicationId "app.smarttube"
-        minSdkVersion project.properties.minSdkVersion
+        // ONLY Amlogic p291: Android 9 (API 28) - hapus dukungan Android lama di bawah 9
+        minSdkVersion 28
         targetSdkVersion project.properties.targetSdkVersion
+        // Kunci perangkat: hanya mesin ini (lihat DeviceLock.java di module common)
+        buildConfigField "String", "SUPPORTED_MANUFACTURER", "\"Amlogic\""
+        buildConfigField "String", "SUPPORTED_MODEL", "\"p291\""
+        buildConfigField "String", "SUPPORTED_DEVICE", "\"p291\""
+        buildConfigField "String", "SUPPORTED_BOARD", "\"p291\""
+        buildConfigField "String", "SUPPORTED_ABI", "\"armeabi-v7a\""
         versionCode 2492
         versionName "33.02"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -69,22 +75,20 @@ android {
         // Trying to fix VerifyError/ClassNotFoundException
         multiDexKeepProguard file("multidex-keep.pro")
 
-        // The content of Universal apk
+        // ONLY Amlogic p291 (S905, Cortex-A53, 32-bit): hanya armeabi-v7a.
+        // Hapus arm64-v8a / x86 / x86_64 (mesin lain).
         ndk {
-            abiFilters 'armeabi-v7a', 'arm64-v8a'
+            abiFilters 'armeabi-v7a'
         }
     }
 
-    // https://stackoverflow.com/questions/37382057/android-apk-how-to-exclude-a-so-file-from-a-3rd-party-dependency-using-gradle
-    // armeabi-v7a backward compatible with arm64-v8a, x86 -> x86_64 etc
+    // ONLY Amlogic p291: splits dimatikan - hanya 1 APK armeabi-v7a, tanpa APK universal / APK arsitektur lain.
     splits {
         abi {
-            enable true
+            enable false
             reset()
-            // Note, Android could soon start warning users when they run 32-bit apps
-            //include 'x86', 'x86_64', 'armeabi-v7a', 'arm64-v8a' //select ABIs to build APKs for
-            include 'armeabi-v7a', 'arm64-v8a', 'x86' // v7a main build, x86 for WSL, v8a for Pixel Tablet (no 32 bit support)
-            universalApk true //generate an additional APK that contains all the ABIs
+            include 'armeabi-v7a'
+            universalApk false
         }
     }
 
@@ -143,9 +147,11 @@ android {
         // Not working!
         // exclude '**/SearchOrbView.class'
 
-        // Remove unneeded arches from universal apk here because 'splits' cannot do this
-        // exclude "lib/x86_64/**"
-        // exclude "lib/armeabi/**"
+        // ONLY Amlogic p291: buang library native arsitektur lain
+        exclude "lib/arm64-v8a/**"
+        exclude "lib/x86/**"
+        exclude "lib/x86_64/**"
+        exclude "lib/armeabi/**"
     }
 
     lintOptions {
@@ -158,23 +164,15 @@ android {
     flavorDimensions "default"
 
     // NOTE: The main goal of prefixing a flavor is to group flavors' folders together
+    // ONLY Amlogic p291: hanya flavor ststable (org.smarttube.stable - yang terpasang di mesin ini).
+    // Hapus stbeta dan stfdroid (mesin/varian lain).
     productFlavors {
-        stbeta {
-            applicationId "org.smarttube.beta"
-            targetSdkVersion project.properties.compileSdkVersion
-        }
         ststable {
             applicationId "org.smarttube.stable"
             targetSdkVersion project.properties.compileSdkVersion
-        }
-        stfdroid {
-            applicationId "app.smarttube.fdroid"
-            minSdkVersion 21
-            targetSdkVersion project.properties.compileSdkVersion
-
-            // The content of Universal apk
+            // ONLY Amlogic p291: hanya armeabi-v7a
             ndk {
-                abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86'
+                abiFilters 'armeabi-v7a'
             }
         }
     }
@@ -238,10 +236,7 @@ dependencies {
 
     // Add the Firebase Crashlytics SDK.
 
-    stbetaImplementation('com.google.firebase:firebase-crashlytics:' + firebaseCrashlyticsVersion) {
-        transitive = true
-    }
-
+    // ONLY ststable (stbeta dihapus)
     ststableImplementation('com.google.firebase:firebase-crashlytics:' + firebaseCrashlyticsVersion) {
         transitive = true
     }
