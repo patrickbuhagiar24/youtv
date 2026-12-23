@@ -25,7 +25,6 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.ExoMediaSourceFactory;
 import com.liskovsoft.smartyoutubetv2.common.prefs.NetworkData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
-import com.liskovsoft.smartyoutubetv2.common.utils.DeviceLock;
 import com.liskovsoft.smartyoutubetv2.tv.ui.adddevice.AddDeviceActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.BrowseActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.channel.ChannelActivity;
@@ -59,16 +58,6 @@ public class MainApplication extends MultiDexApplication implements Configuratio
     @Override
     public void onCreate() {
         super.onCreate();
-
-        // ONLY Amlogic p291: kunci perangkat - langsung matikan proses jika bukan mesin ini.
-        // (Lapisan kedua: MotherActivity/SplashActivity menutup activity + toast.)
-        if (!DeviceLock.isSupportedDevice()) {
-            android.util.Log.e("MainApplication", "Unsupported device: " + DeviceLock.currentDeviceInfo()
-                    + " - only " + DeviceLock.SUPPORTED_MANUFACTURER + " " + DeviceLock.SUPPORTED_MODEL + " is supported");
-            android.os.Process.killProcess(android.os.Process.myPid());
-            System.exit(0);
-            return;
-        }
 
         // ByeByeDPI fix
         // https://android-review.googlesource.com/c/platform/external/conscrypt/+/89408/

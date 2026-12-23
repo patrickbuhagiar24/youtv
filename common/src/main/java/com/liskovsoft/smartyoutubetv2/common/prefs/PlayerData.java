@@ -2,7 +2,6 @@ package com.liskovsoft.smartyoutubetv2.common.prefs;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
-import android.os.Build;
 import android.os.Build.VERSION;
 
 import androidx.annotation.NonNull;
@@ -54,7 +53,6 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     private FormatItem mSubtitleFormat;
     private int mVideoBufferType;
     private final List<SubtitleStyle> mSubtitleStyles = new ArrayList<>();
-    private final Map<String, FormatItem> mDefaultVideoFormats = new HashMap<>();
     private int mSubtitleStyleIndex;
     private int mResizeMode;
     private int mZoomPercents;
@@ -132,7 +130,6 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mPrefs = AppPrefs.instance(context);
         mPrefs.addListener(this);
         initSubtitleStyles();
-        initDefaultFormats();
         restoreState();
     }
 
@@ -718,21 +715,22 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     }
 
     public FormatItem getDefaultVideoFormat() {
-        FormatItem formatItem = mDefaultVideoFormats.get(Build.MODEL);
+        // ONLY Amlogic p291: tanpa preset khusus mesin lain (Shield, Fire TV, proyektor)
+        FormatItem formatItem;
 
-        if (formatItem == null) {
-            if (VERSION.SDK_INT <= 19) { // Android 4 playback crash fix (memory leak?)
-                formatItem = FormatItem.VIDEO_SD_AVC_30;
-            } else if (VERSION.SDK_INT <= 23 && DeviceHelpers.isVP9ResolutionSupported(1080)) {
-                formatItem = FormatItem.VIDEO_FHD_VP9_60;
-            } else if (DeviceHelpers.isVP9ResolutionSupported(2160)) {
-                formatItem = FormatItem.VIDEO_4K_VP9_60;
-            } else if (DeviceHelpers.isVP9ResolutionSupported(1080)) {
-                formatItem = FormatItem.VIDEO_FHD_VP9_60;
-            }
+        if (VERSION.SDK_INT <= 19) { // Android 4 playback crash fix (memory leak?)
+            formatItem = FormatItem.VIDEO_SD_AVC_30;
+        } else if (VERSION.SDK_INT <= 23 && DeviceHelpers.isVP9ResolutionSupported(1080)) {
+            formatItem = FormatItem.VIDEO_FHD_VP9_60;
+        } else if (DeviceHelpers.isVP9ResolutionSupported(2160)) {
+            formatItem = FormatItem.VIDEO_4K_VP9_60;
+        } else if (DeviceHelpers.isVP9ResolutionSupported(1080)) {
+            formatItem = FormatItem.VIDEO_FHD_VP9_60;
+        } else {
+            formatItem = FormatItem.VIDEO_HD_AVC_30;
         }
 
-        return formatItem != null ? formatItem : FormatItem.VIDEO_HD_AVC_30;
+        return formatItem;
     }
 
     public FormatItem getDefaultSubtitleFormat() {
@@ -767,16 +765,6 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         if (VERSION.SDK_INT >= 19) {
             mSubtitleStyles.add(new SubtitleStyle(R.string.subtitle_system));
         }
-    }
-
-    /**
-     * Overrides for auto detected values
-     */
-    private void initDefaultFormats() {
-        mDefaultVideoFormats.put("SHIELD Android TV", FormatItem.VIDEO_4K_VP9_60);
-        mDefaultVideoFormats.put("AFTMM", FormatItem.VIDEO_4K_VP9_60); // Stick 4K 2018
-        mDefaultVideoFormats.put("AFTKA", FormatItem.VIDEO_4K_VP9_60); // Stick 4K Max 2021
-        mDefaultVideoFormats.put("P1", FormatItem.VIDEO_FHD_AVC_60); // Chinese projector (see annoying emails)
     }
 
     private void restoreState() {

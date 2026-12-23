@@ -27,7 +27,6 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
-import com.liskovsoft.smartyoutubetv2.common.utils.DeviceLock;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 import com.r0adkll.slidr.Slidr;
@@ -50,7 +49,6 @@ public class MotherActivity extends FragmentActivity {
     private static List<OnResult> mOnResults;
     private long mLastKeyDownTime;
     private boolean mEnableThrottleKeyDown;
-    private boolean mIsOculusQuestFixEnabled;
     private boolean mIsFullscreenModeEnabled;
     private boolean mIsBackPressed;
 
@@ -72,14 +70,8 @@ public class MotherActivity extends FragmentActivity {
         //}
         super.onCreate(savedInstanceState);
 
-        // ONLY Amlogic p291: kunci perangkat - tutup activity jika bukan mesin ini
-        if (!DeviceLock.checkAndExit(this)) {
-            return;
-        }
-
         Log.d(TAG, "Starting %s...", this.getClass().getSimpleName());
 
-        mIsOculusQuestFixEnabled = PlayerTweaksData.instance(this).isOculusQuestFixEnabled();
         mIsFullscreenModeEnabled = GeneralData.instance(this).isFullscreenModeEnabled();
 
         initDpi();
@@ -95,10 +87,6 @@ public class MotherActivity extends FragmentActivity {
             //    Window w = getWindow();
             //    w.setFlags(WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
             //}
-        }
-
-        if (mIsOculusQuestFixEnabled && VERSION.SDK_INT != 26) {
-            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
         }
 
         mScreensaverManager = new ScreensaverManager(this); // moved below the theme to fix side effects
@@ -337,10 +325,6 @@ public class MotherActivity extends FragmentActivity {
     public void onBackPressed() {
         mIsBackPressed = true;
         super.onBackPressed();
-        // Oculus Quest fix: back button not closing the activity
-        if (mIsOculusQuestFixEnabled) {
-            finish();
-        }
     }
 
     public void addOnPermissions(OnPermissions onPermissions) {

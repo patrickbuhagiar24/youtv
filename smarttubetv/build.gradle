@@ -57,12 +57,6 @@ android {
         // ONLY Amlogic p291: Android 9 (API 28) - hapus dukungan Android lama di bawah 9
         minSdkVersion 28
         targetSdkVersion project.properties.targetSdkVersion
-        // Kunci perangkat: hanya mesin ini (lihat DeviceLock.java di module common)
-        buildConfigField "String", "SUPPORTED_MANUFACTURER", "\"Amlogic\""
-        buildConfigField "String", "SUPPORTED_MODEL", "\"p291\""
-        buildConfigField "String", "SUPPORTED_DEVICE", "\"p291\""
-        buildConfigField "String", "SUPPORTED_BOARD", "\"p291\""
-        buildConfigField "String", "SUPPORTED_ABI", "\"armeabi-v7a\""
         versionCode 2492
         versionName "33.02"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"

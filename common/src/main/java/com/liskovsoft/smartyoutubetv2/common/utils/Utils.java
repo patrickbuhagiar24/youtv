@@ -67,7 +67,6 @@ import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.misc.WeakHashSet;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
-import com.liskovsoft.smartyoutubetv2.common.BuildConfig;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants;
@@ -927,10 +926,6 @@ public class Utils {
         return result;
     }
 
-    public static boolean isOculusQuest() {
-        return Helpers.getDeviceName().startsWith("Oculus Quest");
-    }
-
     public static void updateChannels(Context context) {
         startReceiver(context, UPDATE_CHANNELS_RECEIVER_CLASS_NAME);
     }
@@ -1150,18 +1145,13 @@ public class Utils {
     }
 
     public static int getFasterDataSource() {
-        return skipCronet() ? PlayerTweaksData.PLAYER_DATA_SOURCE_DEFAULT : preferOkHttp()
-                ? PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP : PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET;
+        // ONLY Amlogic p291: tanpa deteksi mesin lain (mis. Shield) - Cronet dipakai langsung
+        return skipCronet() ? PlayerTweaksData.PLAYER_DATA_SOURCE_DEFAULT : PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET;
     }
 
     public static boolean skipCronet() {
-        // Android 6 and below may crash running Cronet???
-        //return VERSION.SDK_INT <= 23 || Helpers.equals(BuildConfig.FLAVOR, "strtarmenia");
-        return Helpers.equals(BuildConfig.FLAVOR, "strtarmenia");
-    }
-
-    private static boolean preferOkHttp() {
-        return Helpers.equalsAny(Build.MODEL, "SHIELD Android TV");
+        // ONLY Amlogic p291: flavor lain (mis. strtarmenia) sudah dihapus - Cronet selalu dipakai
+        return false;
     }
 
     public static boolean isEnoughRam() {
