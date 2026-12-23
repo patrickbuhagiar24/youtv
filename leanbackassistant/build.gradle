@@ -34,9 +34,9 @@ android {
     // more: https://proandroiddev.com/advanced-android-flavors-part-4-a-new-version-fc2ad80c01bb
     flavorDimensions "default"
 
-    // ONLY Amlogic p291: hanya stfdroid (satu-satunya flavor yang bisa jalan di mesin ini)
+    // ONLY Amlogic p291: hanya ststable (org.smarttube.stable), tanpa Firebase
     productFlavors {
-        stfdroid {}
+        ststable {}
     }
 }
 

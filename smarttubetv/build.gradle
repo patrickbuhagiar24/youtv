@@ -31,7 +31,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 // ONLY Amlogic p291: tanpa Google Services / Firebase Crashlytics.
-// Flavor stfdroid = versi F-Droid yang terbukti bisa jalan di mesin ini (build ber- Firebase crash saat startup).
+// Build ber-Firebase (ststable asli / APK resmi) crash saat startup di mesin ini - buang total.
 
 android {
     // FIX: Default interface methods are only supported starting with Android N (--min-api 24)
@@ -152,11 +152,11 @@ android {
     flavorDimensions "default"
 
     // NOTE: The main goal of prefixing a flavor is to group flavors' folders together
-    // ONLY Amlogic p291: hanya flavor stfdroid (app.smarttube.fdroid) - satu-satunya build
-    // yang terbukti bisa jalan di mesin ini (tanpa Google/Firebase). Hapus stbeta dan ststable.
+    // ONLY Amlogic p291: hanya flavor ststable (org.smarttube.stable), TANPA Firebase/Google
+    // services (penyebab crash saat startup). Hapus stbeta dan stfdroid.
     productFlavors {
-        stfdroid {
-            applicationId "app.smarttube.fdroid"
+        ststable {
+            applicationId "org.smarttube.stable"
             targetSdkVersion project.properties.compileSdkVersion
             // ONLY Amlogic p291: hanya armeabi-v7a
             ndk {
@@ -222,7 +222,7 @@ dependencies {
     implementation 'io.reactivex.rxjava2:rxandroid:' + rxAndroidVersion
     implementation 'io.reactivex.rxjava2:rxjava:' + rxJavaVersion
 
-    // ONLY Amlogic p291: tanpa Firebase Crashlytics (flavor stfdroid = versi F-Droid yang bisa jalan)
+    // ONLY Amlogic p291: tanpa Firebase Crashlytics (build ber-Firebase crash saat startup di mesin ini)
 
     // debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.14'
 

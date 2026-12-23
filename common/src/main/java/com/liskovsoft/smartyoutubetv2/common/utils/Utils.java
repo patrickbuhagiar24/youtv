@@ -108,10 +108,9 @@ import okhttp3.Request;
 import okhttp3.Response;
 
 public class Utils {
-    // ONLY Amlogic p291: package di mesin ini - stfdroid (app.smarttube.fdroid, yang bisa jalan)
-    // dan stable lama (org.smarttube.stable). Hapus package beta/legacy lain.
+    // ONLY Amlogic p291: hanya package stable (org.smarttube.stable - yang dipakai di mesin ini).
+    // Hapus package beta/fdroid/legacy lain.
     public static final String[] KNOWN_PACKAGES = {
-            "app.smarttube.fdroid",
             "org.smarttube.stable",
     };
     public static final String[] BACKUP_PREFS = {
