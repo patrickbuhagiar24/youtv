@@ -103,9 +103,6 @@ import okhttp3.Response;
 public class Utils {
     // ONLY Amlogic p291: hanya package stable (org.smarttube.stable - yang dipakai di mesin ini).
     // Hapus package beta/fdroid/legacy lain.
-    public static final String[] KNOWN_PACKAGES = {
-            "org.smarttube.stable",
-    };
     private static final String SUPER_PASSWD = "smarttube";
     private static final int RANDOM_FAIL_REPEAT_TIMES = 10;
     private static final String UPDATE_CHANNELS_RECEIVER_CLASS_NAME = "com.liskovsoft.leanbackassistant.channels.UpdateChannelsReceiver";
