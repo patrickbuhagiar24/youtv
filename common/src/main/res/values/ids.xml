@@ -17,7 +17,6 @@
     <item name="action_chat" type="id"/>
     <item name="action_playback_queue" type="id"/>
     <item name="action_seek_interval" type="id"/>
-    <item name="action_content_block" type="id"/>
     <item name="action_rotate" type="id"/>
     <item name="action_flip" type="id"/>
     <item name="action_screen_dimming" type="id"/>
