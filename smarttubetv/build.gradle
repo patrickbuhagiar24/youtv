@@ -87,6 +87,9 @@ android {
                 storePassword = keystoreProperties['storePassword']
                 keyAlias = keystoreProperties['keyAlias']
                 keyPassword = keystoreProperties['keyPassword']
+                if (keystoreProperties['storeType']) {
+                    storeType = keystoreProperties['storeType']
+                }
             }
         }
     }
