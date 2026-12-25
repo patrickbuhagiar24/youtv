@@ -45,7 +45,31 @@ jobs:
         run: chmod +x gradlew
 
       - name: Lint with Gradle
-        run: ./gradlew lintStstableRelease
+        run: |
+          set -o pipefail
+          if ./gradlew lintStstableRelease 2>&1 | tee /tmp/lint.log; then
+            exit 0
+          fi
+          python3 - <<'PY'
+          import glob, os, re
+          LIMIT = 3500  # GitHub truncates annotation messages at ~4096 chars
+          def emit(title, txt):
+              txt = txt.replace('%', '%25').replace('\r', '').replace('\n', '%0A')
+              print('::error title=' + title + '::' + txt[:LIMIT])
+          def emit_chunks(title, txt):
+              for i in range(0, min(len(txt), LIMIT * 6), LIMIT):
+                  emit(f'{title}[{i // LIMIT}]', txt[i:i + LIMIT])
+          reports = glob.glob('*/build/reports/lint-results-*.txt')
+          for f in reports:
+              emit_chunks(os.path.basename(f), open(f, errors='replace').read())
+          if not reports:
+              log = open('/tmp/lint.log', errors='replace').read()
+              errs = [l for l in log.splitlines()
+                      if re.search(r'(error:|FAILURE:|What went wrong|Execution failed|FAILED|Caused by|> Task .*FAILED)', l)]
+              emit('gradle-errors', '\n'.join(errs) if errs else 'no error lines matched')
+              emit('gradle-log-tail', log[-LIMIT:])
+          PY
+          exit 1
 
       - name: Upload Lint Report
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
