@@ -61,8 +61,8 @@ public class UnlocalizedTitleProcessor implements OnDataChange, BrowseProcessor 
                     if (video == null) {
                         return;
                     }
-                    video.deArrowTitle = title.second; // sometimes player titles localized while cards not
-                    if (!Helpers.equals(video.title, video.deArrowTitle)) {
+                    video.unlocalizedTitle = title.second; // sometimes player titles localized while cards not
+                    if (!Helpers.equals(video.title, video.unlocalizedTitle)) {
                         mOnItemReady.onItemReady(video);
                     }
                 },
@@ -80,10 +80,10 @@ public class UnlocalizedTitleProcessor implements OnDataChange, BrowseProcessor 
         List<String> result = new ArrayList<>();
 
         for (Video video : videoGroup.getVideos()) {
-            if (video.deArrowProcessed) {
+            if (video.unlocalizedTitleProcessed) {
                 continue;
             }
-            video.deArrowProcessed = true;
+            video.unlocalizedTitleProcessed = true;
             result.add(video.videoId);
         }
 
