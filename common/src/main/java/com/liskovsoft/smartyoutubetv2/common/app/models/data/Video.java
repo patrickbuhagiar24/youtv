@@ -42,7 +42,7 @@ public final class Video {
     private static final String BLACK_PLACEHOLDER_URL = "https://via.placeholder.com/1280x720/000000/000000";
     public int id;
     public String title;
-    public String deArrowTitle;
+    public String unlocalizedTitle;
     public CharSequence secondTitle;
     private String metadataTitle;
     private CharSequence metadataSecondTitle;
@@ -58,7 +58,6 @@ public final class Video {
     public String reloadPageKey;
     public String bgImageUrl;
     public String cardImageUrl;
-    public String altCardImageUrl;
     public String author;
     public String badge;
     public String previewUrl;
@@ -94,7 +93,7 @@ public final class Video {
     public String dislikeCount;
     public String subscriberCount;
     public float volume = 1.0f;
-    public boolean deArrowProcessed;
+    public boolean unlocalizedTitleProcessed;
     public boolean isLiveEnd;
     public boolean isShuffled;
     public String searchQuery;
@@ -289,11 +288,11 @@ public final class Video {
     }
 
     public String getTitle() {
-        return deArrowTitle != null ? deArrowTitle : title;
+        return unlocalizedTitle != null ? unlocalizedTitle : title;
     }
 
     public String getTitleFull() {
-        return deArrowTitle != null ? deArrowTitle : metadataTitle != null ? metadataTitle : title;
+        return unlocalizedTitle != null ? unlocalizedTitle : metadataTitle != null ? metadataTitle : title;
     }
 
     public CharSequence getSecondTitle() {
@@ -310,7 +309,7 @@ public final class Video {
     }
 
     public String getCardImageUrl() {
-        return altCardImageUrl != null ? altCardImageUrl : cardImageUrl;
+        return cardImageUrl;
     }
 
     public String getAuthor() {
