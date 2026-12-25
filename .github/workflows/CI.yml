@@ -45,7 +45,23 @@ jobs:
         run: chmod +x gradlew
 
       - name: Lint with Gradle
-        run: ./gradlew lintStstableRelease
+        run: |
+          set -o pipefail
+          if ./gradlew lintStstableRelease 2>&1 | tee /tmp/lint.log; then
+            exit 0
+          fi
+          python3 - <<'PY'
+          import glob, os
+          def emit(title, txt):
+              txt = txt.replace('%', '%25').replace('\r', '').replace('\n', '%0A')
+              print('::error title=' + title + '::' + txt[:65000])
+          reports = glob.glob('*/build/reports/lint-results-*.txt')
+          for f in reports:
+              emit(os.path.basename(f), open(f, errors='replace').read())
+          if not reports:
+              emit('gradle-log', open('/tmp/lint.log', errors='replace').read())
+          PY
+          exit 1
 
       - name: Upload Lint Report
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
