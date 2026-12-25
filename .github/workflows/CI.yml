@@ -59,7 +59,7 @@ jobs:
           for f in reports:
               emit(os.path.basename(f), open(f, errors='replace').read())
           if not reports:
-              emit('gradle-log', open('/tmp/lint.log', errors='replace').read())
+              emit('gradle-log-tail', open('/tmp/lint.log', errors='replace').read()[-8000:])
           PY
           exit 1
 
