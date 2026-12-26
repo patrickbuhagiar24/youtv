@@ -28,6 +28,8 @@ import java.util.Map;
 
 public class PlayerData extends DataChangeBase implements PlayerConstants, ProfileChangeListener {
     private static final String VIDEO_PLAYER_DATA = "video_player_data";
+    private static final String DATA_VERSION = "v2";   // penanda layout slot padat
+    private static final int DATA_SLOTS = 47;
     public static final int OK_ONLY_UI = 0;
     public static final int OK_UI_AND_PAUSE = 1;
     public static final int OK_ONLY_PAUSE = 2;
@@ -669,6 +671,78 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
 
         String[] split = Helpers.splitData(data);
 
+        if (split.length != DATA_SLOTS || !DATA_VERSION.equals(Helpers.parseStr(split, 0))) {
+            // Layout lama: masih memuat slot fitur yang sudah dihapus. Baca pakai posisi lama.
+            restoreLegacyState(split);
+            return;
+        }
+
+        int yellowOnSemiBgSubIdx = 4;
+        mOKButtonBehavior = Helpers.parseInt(split, 1, OK_ONLY_UI);
+        mUiHideTimeoutSec = Helpers.parseInt(split, 2, 3);
+        mSeekPreviewMode = Helpers.parseInt(split, 3, SEEK_PREVIEW_SINGLE);
+        mIsSeekConfirmPauseEnabled = Helpers.parseBoolean(split, 4, false);
+        mIsClockEnabled = Helpers.parseBoolean(split, 5, true);
+        mIsRemainingTimeEnabled = Helpers.parseBoolean(split, 6, true);
+        mBackgroundMode = Helpers.parseInt(split, 7, PlayerEngine.BACKGROUND_MODE_DEFAULT);
+        mVideoFormat = Helpers.firstNonNull(ExoFormatItem.from(Helpers.parseStr(split, 8)), getDefaultVideoFormat());
+        mAudioFormat = Helpers.firstNonNull(ExoFormatItem.from(Helpers.parseStr(split, 9)), getDefaultAudioFormat());
+        mSubtitleFormat = Helpers.firstNonNull(ExoFormatItem.from(Helpers.parseStr(split, 10)), getDefaultSubtitleFormat());
+        mVideoBufferType = Helpers.parseInt(split, 11, PlayerEngine.BUFFER_MEDIUM);
+        mSubtitleStyleIndex = Helpers.parseInt(split, 12, yellowOnSemiBgSubIdx);
+        mResizeMode = Helpers.parseInt(split, 13, PlayerEngine.RESIZE_MODE_DEFAULT);
+        mSpeed = Helpers.parseFloat(split, 14, 1.0f);
+        mAudioDelayMs = Helpers.parseInt(split, 15, 0);
+        mIsAllSpeedEnabled = Helpers.parseBoolean(split, 16, false);
+        mIsLegacyCodecsForced = Helpers.parseBoolean(split, 17, false);
+        mSleepTimerHours = Helpers.parseFloat(split, 18, 0);
+        mIsQualityInfoEnabled = Helpers.parseBoolean(split, 19, true);
+        mIsSpeedPerVideoEnabled = Helpers.parseBoolean(split, 20, false);
+        mAspectRatio = Helpers.parseFloat(split, 21, PlayerEngine.ASPECT_RATIO_DEFAULT);
+        mIsGlobalClockEnabled = Helpers.parseBoolean(split, 22, false);
+        mIsGlobalEndingTimeEnabled = Helpers.parseBoolean(split, 23, false);
+        mIsEndingTimeEnabled = Helpers.parseBoolean(split, 24, false);
+        mIsSeekConfirmPlayEnabled = Helpers.parseBoolean(split, 25, false);
+        mSeekIncrementMs = Helpers.parseInt(split, 26, 10_000);
+        mSubtitleScale = Helpers.parseFloat(split, 27, 1.0f);
+        mPlayerVolume = Helpers.parseFloat(split, 28, 1.0f);
+        mIsTooltipsEnabled = Helpers.parseBoolean(split, 29, true);
+        mSubtitlePosition = Helpers.parseFloat(split, 30, 0.1f);
+        mIsNumberKeySeekEnabled = Helpers.parseBoolean(split, 31, true);
+        mIsLiveChatEnabled = Helpers.parseBoolean(split, 32, false);
+        mLastSubtitleFormats = Helpers.parseList(split, 33, ExoFormatItem::from);
+        mLastSpeed = Helpers.parseFloat(split, 34, 1.0f);
+        mRotationAngle = Helpers.parseInt(split, 35, 0);
+        mZoomPercents = Helpers.parseInt(split, 36, -1);
+        mPlaybackMode = Helpers.parseInt(split, 37, PlayerConstants.PLAYBACK_MODE_ALL);
+        mAudioLanguage = Helpers.parseStr(split, 38, LocaleUtility.getCurrentLanguage(mPrefs.getContext()));
+        mEnabledSubtitlesPerChannel = Helpers.parseStrList(split, 39);
+        mIsSubtitlesPerChannelEnabled = Helpers.parseBoolean(split, 40, true);
+        mIsSpeedPerChannelEnabled = Helpers.parseBoolean(split, 41, true);
+        String[] speeds = Helpers.parseArray(split, 42);
+        mPitch = Helpers.parseFloat(split, 43, 1.0f);
+        mLastAudioLanguages = Helpers.parseStrList(split, 44);
+        mIsVideoFlipEnabled = Helpers.parseBoolean(split, 45, false);
+        mIsAudioDelayEnabled = Helpers.parseBoolean(split, 46, false);
+
+        if (speeds != null) {
+            for (String speedSpec : speeds) {
+                SpeedItem item = SpeedItem.fromString(speedSpec);
+                mSpeeds.put(item.channelId, item);
+            }
+        }
+
+        if (!mIsAllSpeedEnabled) {
+            mSpeed = 1.0f;
+        }
+
+        if (mSubtitleStyleIndex >= mSubtitleStyles.size()) {
+            mSubtitleStyleIndex = yellowOnSemiBgSubIdx;
+        }
+    }
+
+    /** Posisi slot dari build lama (sebelum layout dipadatkan). Nilainya pindah saat penyimpanan berikutnya. */
+    private void restoreLegacyState(String[] split) {
         int yellowOnSemiBgSubIdx = 4;
         mOKButtonBehavior = Helpers.parseInt(split, 0, OK_ONLY_UI);
         mUiHideTimeoutSec = Helpers.parseInt(split, 1, 3);
@@ -750,18 +824,17 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     }
 
     private void persistStateInt() {
-        mPrefs.setProfileData(VIDEO_PLAYER_DATA, Helpers.mergeData(mOKButtonBehavior, mUiHideTimeoutSec, null,
-                mSeekPreviewMode, mIsSeekConfirmPauseEnabled, mIsClockEnabled, mIsRemainingTimeEnabled, mBackgroundMode, null,
-                mVideoFormat, mAudioFormat, mSubtitleFormat, mVideoBufferType, mSubtitleStyleIndex, mResizeMode, mSpeed,
-                null, null, null, null, mAudioDelayMs, mIsAllSpeedEnabled, null, null,
-                mIsLegacyCodecsForced, mSleepTimerHours, null, null, mIsQualityInfoEnabled, mIsSpeedPerVideoEnabled, mAspectRatio,
-                mIsGlobalClockEnabled, null, mIsGlobalEndingTimeEnabled, mIsEndingTimeEnabled, null,
-                mIsSeekConfirmPlayEnabled, mSeekIncrementMs, null, mSubtitleScale, mPlayerVolume, mIsTooltipsEnabled, mSubtitlePosition,
-                mIsNumberKeySeekEnabled, null, null, mIsLiveChatEnabled, mLastSubtitleFormats, mLastSpeed, mRotationAngle,
-                mZoomPercents, mPlaybackMode, mAudioLanguage, null, mEnabledSubtitlesPerChannel, mIsSubtitlesPerChannelEnabled,
-                mIsSpeedPerChannelEnabled, Helpers.mergeArray(mSpeeds.values().toArray()), mPitch, null, mLastAudioLanguages,
-                mIsVideoFlipEnabled, mIsAudioDelayEnabled
-        ));
+        mPrefs.setProfileData(VIDEO_PLAYER_DATA, Helpers.mergeData(DATA_VERSION, mOKButtonBehavior, mUiHideTimeoutSec, mSeekPreviewMode, mIsSeekConfirmPauseEnabled,
+                mIsClockEnabled, mIsRemainingTimeEnabled, mBackgroundMode, mVideoFormat, mAudioFormat,
+                mSubtitleFormat, mVideoBufferType, mSubtitleStyleIndex, mResizeMode, mSpeed, mAudioDelayMs,
+                mIsAllSpeedEnabled, mIsLegacyCodecsForced, mSleepTimerHours, mIsQualityInfoEnabled,
+                mIsSpeedPerVideoEnabled, mAspectRatio, mIsGlobalClockEnabled, mIsGlobalEndingTimeEnabled,
+                mIsEndingTimeEnabled, mIsSeekConfirmPlayEnabled, mSeekIncrementMs, mSubtitleScale, mPlayerVolume,
+                mIsTooltipsEnabled, mSubtitlePosition, mIsNumberKeySeekEnabled, mIsLiveChatEnabled,
+                mLastSubtitleFormats, mLastSpeed, mRotationAngle, mZoomPercents, mPlaybackMode, mAudioLanguage,
+                mEnabledSubtitlesPerChannel, mIsSubtitlesPerChannelEnabled, mIsSpeedPerChannelEnabled,
+                Helpers.mergeArray(mSpeeds.values().toArray()), mPitch, mLastAudioLanguages, mIsVideoFlipEnabled,
+                mIsAudioDelayEnabled));
     }
 
     @Override

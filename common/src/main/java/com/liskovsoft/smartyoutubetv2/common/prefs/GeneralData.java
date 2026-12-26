@@ -15,6 +15,8 @@ import java.util.Map;
 public class GeneralData implements ProfileChangeListener {
     public static final int SCREENSAVER_TIMEOUT_NEVER = 0;
     private static final String GENERAL_DATA = "general_data";
+    private static final String DATA_VERSION = "v2";   // penanda layout slot padat
+    private static final int DATA_SLOTS = 42;
     public static final int EXIT_NONE = 0;
     public static final int EXIT_DOUBLE_BACK = 1;
     public static final int EXIT_SINGLE_BACK = 2;
@@ -478,6 +480,57 @@ public class GeneralData implements ProfileChangeListener {
 
         String[] split = Helpers.splitData(data);
 
+        if (split.length != DATA_SLOTS || !DATA_VERSION.equals(Helpers.parseStr(split, 0))) {
+            // Layout lama: masih memuat slot fitur yang sudah dihapus. Baca pakai posisi lama.
+            restoreLegacyState(split);
+            return;
+        }
+
+        mAppExitShortcut = Helpers.parseInt(split, 1, EXIT_DOUBLE_BACK);
+        mIsReturnToLauncherEnabled = Helpers.parseBoolean(split, 2, false);
+        mBackgroundShortcut = Helpers.parseInt(split, 3, BACKGROUND_PLAYBACK_SHORTCUT_HOME_BACK);
+        mOldPinnedItems = Helpers.parseList(split, 4, Video::fromString);
+        mIsHideShortsFromSubscriptionsEnabled = Helpers.parseBoolean(split, 5, false);
+        mFastForwardRewindAction = Helpers.parseInt(split, 6, ACTION_UNDEFINED);
+        mIsProxyEnabled = Helpers.parseBoolean(split, 7, false);
+        mIsOkButtonLongPressDisabled = Helpers.parseBoolean(split, 8, false);
+        mLastPlaylistId = Helpers.parseStr(split, 9);
+        mIsHideUpcomingEnabled = Helpers.parseBoolean(split, 10, false);
+        mPageUpDownAction = Helpers.parseInt(split, 11, ACTION_UNDEFINED);
+        mChannelUpDownAction = Helpers.parseInt(split, 12, ACTION_UNDEFINED);
+        mIsHideShortsFromHomeEnabled = Helpers.parseBoolean(split, 13, false);
+        mIsHideShortsFromHistoryEnabled = Helpers.parseBoolean(split, 14, false);
+        mIsScreensaverDisabled = Helpers.parseBoolean(split, 15, true);
+        mLastPlaylistTitle = Helpers.parseStr(split, 16);
+        mPlaylistOrder = Helpers.parseMap(split, 17, Helpers::parseStr, Helpers::parseInt);
+        mPendingStreams = Helpers.parseList(split, 18, Video::fromString);
+        mIsGlobalClockEnabled = Helpers.parseBoolean(split, 19, true);
+        mSettingsPassword = Helpers.parseStr(split, 20);
+        mIsChildModeEnabled = Helpers.parseBoolean(split, 21, false);
+        mIsHistoryEnabled = Helpers.parseBoolean(split, 22, true);
+        mScreensaverTimeoutMs = Helpers.parseInt(split, 23, 60 * 1_000);
+        mIsSelectChannelSectionEnabled = Helpers.parseBoolean(split, 24, true);
+        mMasterPassword = Helpers.parseStr(split, 25);
+        mScreensaverDimmingPercents = Helpers.parseInt(split, 26, 80);
+        mNextPreviousAction = Helpers.parseInt(split, 27, ACTION_UNDEFINED);
+        mIsRemapPlayToOKEnabled = Helpers.parseBoolean(split, 28, false);
+        mHistoryState = Helpers.parseInt(split, 29, HISTORY_AUTO);
+        mIsRememberSubscriptionsPositionEnabled = Helpers.parseBoolean(split, 30, false);
+        mIsRemapNumbersToSpeedEnabled = Helpers.parseBoolean(split, 31, false);
+        mDpadUpDownAction = Helpers.parseInt(split, 32, ACTION_UNDEFINED);
+        mIsRemapDpadLeftToVolumeEnabled = Helpers.parseBoolean(split, 33, false);
+        mIsHideWatchedFromNotificationsEnabled = Helpers.parseBoolean(split, 34, false);
+        mPlayerExitShortcut = Helpers.parseInt(split, 35, EXIT_SINGLE_BACK);
+        mIsFullscreenModeEnabled = Helpers.parseBoolean(split, 36, true);
+        mIsRememberPinnedPositionEnabled = Helpers.parseBoolean(split, 37, false);
+        mSelectedItems = Helpers.parseMap(split, 38, Helpers::parseInt, Video::fromString);
+        mIsFirstUseTooltipEnabled = Helpers.parseBoolean(split, 39, true);
+        mSearchExitShortcut = Helpers.parseInt(split, 40, EXIT_SINGLE_BACK);
+        mIsRemapSToSpeedToggleEnabled = Helpers.parseBoolean(split, 41, true);
+    }
+
+    /** Posisi slot dari build lama (sebelum layout dipadatkan). Nilainya pindah saat penyimpanan berikutnya. */
+    private synchronized void restoreLegacyState(String[] split) {
         //mBootSectionId = Helpers.parseInt(split, 1, MediaGroup.TYPE_HOME);
         //mIsSettingsSectionEnabled = Helpers.parseBoolean(split, 2, true);
         mAppExitShortcut = Helpers.parseInt(split, 3, EXIT_DOUBLE_BACK);
@@ -556,19 +609,17 @@ public class GeneralData implements ProfileChangeListener {
 
     private void persistStateInt() {
         // Zero index is skipped. Selected sections were there.
-        mPrefs.setProfileData(GENERAL_DATA, Helpers.mergeData(null, null, null, mAppExitShortcut, mIsReturnToLauncherEnabled,
-                mBackgroundShortcut, mOldPinnedItems, mIsHideShortsFromSubscriptionsEnabled,
-                mFastForwardRewindAction, null, mIsProxyEnabled, null, mIsOkButtonLongPressDisabled, mLastPlaylistId,
-                null, mIsHideUpcomingEnabled, mPageUpDownAction, null, mChannelUpDownAction, null, null, null, null, null,
-                mIsHideShortsFromHomeEnabled, mIsHideShortsFromHistoryEnabled, mIsScreensaverDisabled, null, mLastPlaylistTitle,
-                mPlaylistOrder, mPendingStreams, mIsGlobalClockEnabled, null, mSettingsPassword, mIsChildModeEnabled, mIsHistoryEnabled,
-                mScreensaverTimeoutMs, null, null, null, mIsSelectChannelSectionEnabled, mMasterPassword,
-                null, null, mScreensaverDimmingPercents, mNextPreviousAction, mIsRemapPlayToOKEnabled,
-                mHistoryState, mIsRememberSubscriptionsPositionEnabled, null, mIsRemapNumbersToSpeedEnabled, mDpadUpDownAction,
-                null, null, mIsRemapDpadLeftToVolumeEnabled, null,
-                mIsHideWatchedFromNotificationsEnabled, null, mPlayerExitShortcut, null, mIsFullscreenModeEnabled, null,
-                mIsRememberPinnedPositionEnabled, mSelectedItems, mIsFirstUseTooltipEnabled, null, null,
-                null, mSearchExitShortcut, null, null, null,
+        mPrefs.setProfileData(GENERAL_DATA, Helpers.mergeData(DATA_VERSION, mAppExitShortcut, mIsReturnToLauncherEnabled, mBackgroundShortcut, mOldPinnedItems,
+                mIsHideShortsFromSubscriptionsEnabled, mFastForwardRewindAction, mIsProxyEnabled,
+                mIsOkButtonLongPressDisabled, mLastPlaylistId, mIsHideUpcomingEnabled, mPageUpDownAction,
+                mChannelUpDownAction, mIsHideShortsFromHomeEnabled, mIsHideShortsFromHistoryEnabled,
+                mIsScreensaverDisabled, mLastPlaylistTitle, mPlaylistOrder, mPendingStreams, mIsGlobalClockEnabled,
+                mSettingsPassword, mIsChildModeEnabled, mIsHistoryEnabled, mScreensaverTimeoutMs,
+                mIsSelectChannelSectionEnabled, mMasterPassword, mScreensaverDimmingPercents, mNextPreviousAction,
+                mIsRemapPlayToOKEnabled, mHistoryState, mIsRememberSubscriptionsPositionEnabled,
+                mIsRemapNumbersToSpeedEnabled, mDpadUpDownAction, mIsRemapDpadLeftToVolumeEnabled,
+                mIsHideWatchedFromNotificationsEnabled, mPlayerExitShortcut, mIsFullscreenModeEnabled,
+                mIsRememberPinnedPositionEnabled, mSelectedItems, mIsFirstUseTooltipEnabled, mSearchExitShortcut,
                 mIsRemapSToSpeedToggleEnabled));
     }
 

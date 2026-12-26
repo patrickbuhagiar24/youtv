@@ -12,6 +12,8 @@ import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 
 public class PlayerTweaksData implements ProfileChangeListener {
     private static final String VIDEO_PLAYER_TWEAKS_DATA = "video_player_tweaks_data";
+    private static final String DATA_VERSION = "v2";   // penanda layout slot padat
+    private static final int DATA_SLOTS = 55;
     public static final int PLAYER_DATA_SOURCE_DEFAULT = 0;
     public static final int PLAYER_DATA_SOURCE_OKHTTP = 1;
     public static final int PLAYER_DATA_SOURCE_CRONET = 2;
@@ -678,6 +680,72 @@ public class PlayerTweaksData implements ProfileChangeListener {
 
         String[] split = Helpers.splitData(data);
 
+        if (split.length != DATA_SLOTS || !DATA_VERSION.equals(Helpers.parseStr(split, 0))) {
+            // Layout lama: masih memuat slot fitur yang sudah dihapus. Baca pakai posisi lama.
+            restoreLegacyState(split);
+            return;
+        }
+
+        mIsAmlogicFixEnabled = Helpers.parseBoolean(split, 1, false);
+        mIsSnapToVsyncDisabled = Helpers.parseBoolean(split, 2, false);
+        mIsProfileLevelCheckSkipped = Helpers.parseBoolean(split, 3, false);
+        mIsSWDecoderForced = Helpers.parseBoolean(split, 4, false);
+        mIsTextureViewEnabled = Helpers.parseBoolean(split, 5, false);
+        mIsAudioSyncFixEnabled = Helpers.parseBoolean(split, 6, false);
+        mIsKeepFinishedActivityEnabled = Helpers.parseBoolean(split, 7, false);
+        mIsHlsStreamsForced = Helpers.parseBoolean(split, 8, false);
+        mIsPlaybackNotificationsDisabled = Helpers.parseBoolean(split, 9, false);
+        mIsTunneledPlaybackEnabled = Helpers.parseBoolean(split, 10, false);
+        mPlayerButtons = Helpers.parseInt(split, 11, PLAYER_BUTTON_DEFAULT);
+        mIsAltPresetsEnabled = Helpers.parseBoolean(split, 12, false);
+        mIsRememberPositionOfShortVideosEnabled = Helpers.parseBoolean(split, 13, false);
+        mIsSuggestionsDisabled = Helpers.parseBoolean(split, 14, false);
+        mIsAvcOverVp9Preferred = Helpers.parseBoolean(split, 15, false);
+        mIsChatPlacedLeft = Helpers.parseBoolean(split, 16, false);
+        mIsRealChannelIconEnabled = Helpers.parseBoolean(split, 17, true);
+        mPixelRatio = Helpers.parseFloat(split, 18, 1.0f);
+        mIsQualityInfoBitrateEnabled = Helpers.parseBoolean(split, 19, false);
+        mIsSpeedButtonOldBehaviorEnabled = Helpers.parseBoolean(split, 20, false);
+        mIsButtonLongClickEnabled = Helpers.parseBoolean(split, 21, true);
+        mIsLongSpeedListEnabled = Helpers.parseBoolean(split, 22, true);
+        mPlayerDataSource = Helpers.parseInt(split, 23, Utils.getFasterDataSource());
+        mUnlockAllFormats = Helpers.parseBoolean(split, 24, false);
+        mIsDashUrlStreamsForced = Helpers.parseBoolean(split, 25, false);
+        mIsBufferOnStreamsDisabled = Helpers.parseBoolean(split, 26, false);
+        mIsSectionPlaylistEnabled = Helpers.parseBoolean(split, 27, Utils.isEnoughRam());
+        mIsScreenOffTimeoutEnabled = Helpers.parseBoolean(split, 28, false);
+        mScreenOffTimeoutSec = Helpers.parseInt(split, 29, 0);
+        mIsUIAnimationsEnabled = Helpers.parseBoolean(split, 30, false);
+        mIsLikesCounterEnabled = Helpers.parseBoolean(split, 31, true);
+        mIsChapterNotificationEnabled = Helpers.parseBoolean(split, 32, false);
+        mScreenOffDimmingPercents = Helpers.parseInt(split, 33, 100);
+        mIsBootScreenOffEnabled = Helpers.parseBoolean(split, 34, false);
+        mIsPlayerUiOnNextEnabled = Helpers.parseBoolean(split, 35, false);
+        mIsPlayerAutoVolumeEnabled = Helpers.parseBoolean(split, 36, true);
+        mIsSyncRowButtonIndexEnabled = Helpers.parseBoolean(split, 37, true);
+        mIsUnsafeAudioFormatsEnabled = Helpers.parseBoolean(split, 38, true);
+        mIsLoopShortsEnabled = Helpers.parseBoolean(split, 39, true);
+        mIsQuickSkipShortsEnabled = Helpers.parseBoolean(split, 40, true);
+        mIsRememberPositionOfLiveVideosEnabled = Helpers.parseBoolean(split, 41, true);
+        mIsExtraLongSpeedListEnabled = Helpers.parseBoolean(split, 42, false);
+        mIsQuickSkipVideosEnabled = Helpers.parseBoolean(split, 43, false);
+        mIsNetworkErrorFixingDisabled = Helpers.parseBoolean(split, 44, false);
+        mIsCommentsPlacedLeft = Helpers.parseBoolean(split, 45, false);
+        mIsAudioFocusEnabled = Helpers.parseBoolean(split, 46, true);
+        mIsDontResizeVideoToFitDialogEnabled = Helpers.parseBoolean(split, 47, false);
+        mIsSuggestionsHorizontallyScrolled = Helpers.parseBoolean(split, 48, false);
+        mIsQuickSkipShortsAltEnabled = Helpers.parseBoolean(split, 49, false);
+        mIsQuickSkipVideosAltEnabled = Helpers.parseBoolean(split, 50, false);
+        mIsAudioTimeStretchingEnabled = Helpers.parseBoolean(split, 51, true);
+        mIsQueueRespectsPlaybackMode = Helpers.parseBoolean(split, 52, false);
+        mIsLiveEdgeEnabled = Helpers.parseBoolean(split, 53, false);
+        mIsQuickSkipChaptersEnabled = Helpers.parseBoolean(split, 54, false);
+
+        updateDefaultValues();
+    }
+
+    /** Posisi slot dari build lama (sebelum layout dipadatkan). Nilainya pindah saat penyimpanan berikutnya. */
+    private void restoreLegacyState(String[] split) {
         mIsAmlogicFixEnabled = Helpers.parseBoolean(split, 0, false);
         mIsSnapToVsyncDisabled = Helpers.parseBoolean(split, 2, false);
         mIsProfileLevelCheckSkipped = Helpers.parseBoolean(split, 3, false);
@@ -756,23 +824,23 @@ public class PlayerTweaksData implements ProfileChangeListener {
     }
 
     private void persistDataInt() {
-        mPrefs.setProfileData(VIDEO_PLAYER_TWEAKS_DATA, Helpers.mergeData(
-                mIsAmlogicFixEnabled, null, mIsSnapToVsyncDisabled,
-                mIsProfileLevelCheckSkipped, mIsSWDecoderForced, mIsTextureViewEnabled,
-                null, null, mIsAudioSyncFixEnabled, mIsKeepFinishedActivityEnabled, mIsHlsStreamsForced,
-                mIsPlaybackNotificationsDisabled, mIsTunneledPlaybackEnabled, mPlayerButtons,
-                null, mIsAltPresetsEnabled, mIsRememberPositionOfShortVideosEnabled, mIsSuggestionsDisabled,
-                mIsAvcOverVp9Preferred, mIsChatPlacedLeft, mIsRealChannelIconEnabled, mPixelRatio, mIsQualityInfoBitrateEnabled,
-                mIsSpeedButtonOldBehaviorEnabled, mIsButtonLongClickEnabled, mIsLongSpeedListEnabled, mPlayerDataSource, mUnlockAllFormats,
-                mIsDashUrlStreamsForced, null, mIsBufferOnStreamsDisabled, mIsSectionPlaylistEnabled,
-                mIsScreenOffTimeoutEnabled, mScreenOffTimeoutSec, mIsUIAnimationsEnabled, mIsLikesCounterEnabled, mIsChapterNotificationEnabled,
-                mScreenOffDimmingPercents, mIsBootScreenOffEnabled, mIsPlayerUiOnNextEnabled, mIsPlayerAutoVolumeEnabled, mIsSyncRowButtonIndexEnabled,
-                mIsUnsafeAudioFormatsEnabled, null, mIsLoopShortsEnabled, mIsQuickSkipShortsEnabled, mIsRememberPositionOfLiveVideosEnabled,
-                null, null, mIsExtraLongSpeedListEnabled, mIsQuickSkipVideosEnabled, mIsNetworkErrorFixingDisabled, mIsCommentsPlacedLeft,
-                null, mIsAudioFocusEnabled, mIsDontResizeVideoToFitDialogEnabled, mIsSuggestionsHorizontallyScrolled,
-                mIsQuickSkipShortsAltEnabled, mIsQuickSkipVideosAltEnabled, mIsAudioTimeStretchingEnabled, mIsQueueRespectsPlaybackMode, null,
-                mIsLiveEdgeEnabled, mIsQuickSkipChaptersEnabled
-                ));
+        mPrefs.setProfileData(VIDEO_PLAYER_TWEAKS_DATA, Helpers.mergeData(DATA_VERSION, mIsAmlogicFixEnabled, mIsSnapToVsyncDisabled, mIsProfileLevelCheckSkipped,
+                mIsSWDecoderForced, mIsTextureViewEnabled, mIsAudioSyncFixEnabled, mIsKeepFinishedActivityEnabled,
+                mIsHlsStreamsForced, mIsPlaybackNotificationsDisabled, mIsTunneledPlaybackEnabled, mPlayerButtons,
+                mIsAltPresetsEnabled, mIsRememberPositionOfShortVideosEnabled, mIsSuggestionsDisabled,
+                mIsAvcOverVp9Preferred, mIsChatPlacedLeft, mIsRealChannelIconEnabled, mPixelRatio,
+                mIsQualityInfoBitrateEnabled, mIsSpeedButtonOldBehaviorEnabled, mIsButtonLongClickEnabled,
+                mIsLongSpeedListEnabled, mPlayerDataSource, mUnlockAllFormats, mIsDashUrlStreamsForced,
+                mIsBufferOnStreamsDisabled, mIsSectionPlaylistEnabled, mIsScreenOffTimeoutEnabled,
+                mScreenOffTimeoutSec, mIsUIAnimationsEnabled, mIsLikesCounterEnabled, mIsChapterNotificationEnabled,
+                mScreenOffDimmingPercents, mIsBootScreenOffEnabled, mIsPlayerUiOnNextEnabled,
+                mIsPlayerAutoVolumeEnabled, mIsSyncRowButtonIndexEnabled, mIsUnsafeAudioFormatsEnabled,
+                mIsLoopShortsEnabled, mIsQuickSkipShortsEnabled, mIsRememberPositionOfLiveVideosEnabled,
+                mIsExtraLongSpeedListEnabled, mIsQuickSkipVideosEnabled, mIsNetworkErrorFixingDisabled,
+                mIsCommentsPlacedLeft, mIsAudioFocusEnabled, mIsDontResizeVideoToFitDialogEnabled,
+                mIsSuggestionsHorizontallyScrolled, mIsQuickSkipShortsAltEnabled, mIsQuickSkipVideosAltEnabled,
+                mIsAudioTimeStretchingEnabled, mIsQueueRespectsPlaybackMode, mIsLiveEdgeEnabled,
+                mIsQuickSkipChaptersEnabled));
     }
 
     private void updateDefaultValues() {
