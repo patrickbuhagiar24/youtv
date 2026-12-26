@@ -28,7 +28,7 @@ import java.util.Map;
 
 public class PlayerData extends DataChangeBase implements PlayerConstants, ProfileChangeListener {
     private static final String VIDEO_PLAYER_DATA = "video_player_data";
-    private static final String DATA_VERSION = "v2";   // penanda layout slot padat
+    private static final String DATA_VERSION = "v2";   // compact slot layout marker
     public static final int OK_ONLY_UI = 0;
     public static final int OK_UI_AND_PAUSE = 1;
     public static final int OK_ONLY_PAUSE = 2;
@@ -671,7 +671,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         String[] split = Helpers.splitData(data);
 
         if (split == null || !DATA_VERSION.equals(Helpers.parseStr(split, 0))) {
-            // Data lama (layout slot lama) atau belum ada data: baca pakai posisi lama.
+            // Old data (legacy slot layout) or no data at all: read using the old positions.
             restoreLegacyState(split);
             return;
         }
@@ -740,7 +740,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         }
     }
 
-    /** Posisi slot dari build lama (sebelum layout dipadatkan). Nilainya pindah saat penyimpanan berikutnya. */
+    /** Slot positions of older builds (before the layout was compacted). Values move over on the next save. */
     private void restoreLegacyState(String[] split) {
         int yellowOnSemiBgSubIdx = 4;
         mOKButtonBehavior = Helpers.parseInt(split, 0, OK_ONLY_UI);

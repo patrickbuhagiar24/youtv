@@ -95,8 +95,8 @@ import okhttp3.Request;
 import okhttp3.Response;
 
 public class Utils {
-    // ONLY Amlogic p291: hanya package stable (org.smarttube.stable - yang dipakai di mesin ini).
-    // Hapus package beta/fdroid/legacy lain.
+    // ONLY Amlogic p291: stable package only (org.smarttube.stable - the one used on this device).
+    // Other packages (beta/fdroid/legacy) are removed.
     private static final String SUPER_PASSWD = "smarttube";
     private static final int RANDOM_FAIL_REPEAT_TIMES = 10;
     private static final String UPDATE_CHANNELS_RECEIVER_CLASS_NAME = "com.liskovsoft.leanbackassistant.channels.UpdateChannelsReceiver";
@@ -1027,12 +1027,12 @@ public class Utils {
     }
 
     public static int getFasterDataSource() {
-        // ONLY Amlogic p291: tanpa deteksi mesin lain (mis. Shield) - Cronet dipakai langsung
+        // ONLY Amlogic p291: no detection of other devices (e.g. Shield) - Cronet is used directly
         return skipCronet() ? PlayerTweaksData.PLAYER_DATA_SOURCE_DEFAULT : PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET;
     }
 
     public static boolean skipCronet() {
-        // ONLY Amlogic p291: flavor lain (mis. strtarmenia) sudah dihapus - Cronet selalu dipakai
+        // ONLY Amlogic p291: other flavors (e.g. strtarmenia) are removed - Cronet is always used
         return false;
     }
 

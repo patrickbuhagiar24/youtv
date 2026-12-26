@@ -44,7 +44,7 @@ android {
     // more: https://proandroiddev.com/advanced-android-flavors-part-4-a-new-version-fc2ad80c01bb
     flavorDimensions "default"
 
-    // ONLY Amlogic p291: hanya ststable (org.smarttube.stable), tanpa Firebase
+    // ONLY Amlogic p291: ststable only (org.smarttube.stable), no Firebase
     productFlavors {
         ststable {}
     }

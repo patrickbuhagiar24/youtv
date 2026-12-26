@@ -9,7 +9,7 @@ public class SearchData {
     public static final int SPEECH_RECOGNIZER_INTENT = 1;
     public static final int SPEECH_RECOGNIZER_GOTEV = 2;
     private static final String SEARCH_DATA = "search_data";
-    private static final String DATA_VERSION = "v2";   // penanda layout slot padat
+    private static final String DATA_VERSION = "v2";   // compact slot layout marker
     @SuppressLint("StaticFieldLeak")
     private static SearchData sInstance;
     private final AppPrefs mAppPrefs;
@@ -132,7 +132,7 @@ public class SearchData {
         String[] split = Helpers.splitData(data);
 
         if (split == null || !DATA_VERSION.equals(Helpers.parseStr(split, 0))) {
-            // Data lama (layout slot lama) atau belum ada data: baca pakai posisi lama.
+            // Old data (legacy slot layout) or no data at all: read using the old positions.
             restoreLegacyState(split);
             return;
         }
@@ -148,7 +148,7 @@ public class SearchData {
         mIsTypingCorrectionDisabled = Helpers.parseBoolean(split, 9, false);
     }
 
-    /** Posisi slot dari build lama (sebelum layout dipadatkan). Nilainya pindah saat penyimpanan berikutnya. */
+    /** Slot positions of older builds (before the layout was compacted). Values move over on the next save. */
     private void restoreLegacyState(String[] split) {
         // WARN: Don't enable Instant Voice Search
         // Serious bug on Nvidia Shield. Can't type anything with soft keyboard.
