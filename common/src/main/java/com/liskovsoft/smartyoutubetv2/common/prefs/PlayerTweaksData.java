@@ -13,7 +13,6 @@ import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 public class PlayerTweaksData implements ProfileChangeListener {
     private static final String VIDEO_PLAYER_TWEAKS_DATA = "video_player_tweaks_data";
     private static final String DATA_VERSION = "v2";   // penanda layout slot padat
-    private static final int DATA_SLOTS = 55;
     public static final int PLAYER_DATA_SOURCE_DEFAULT = 0;
     public static final int PLAYER_DATA_SOURCE_OKHTTP = 1;
     public static final int PLAYER_DATA_SOURCE_CRONET = 2;
@@ -680,8 +679,8 @@ public class PlayerTweaksData implements ProfileChangeListener {
 
         String[] split = Helpers.splitData(data);
 
-        if (split.length != DATA_SLOTS || !DATA_VERSION.equals(Helpers.parseStr(split, 0))) {
-            // Layout lama: masih memuat slot fitur yang sudah dihapus. Baca pakai posisi lama.
+        if (split == null || !DATA_VERSION.equals(Helpers.parseStr(split, 0))) {
+            // Data lama (layout slot lama) atau belum ada data: baca pakai posisi lama.
             restoreLegacyState(split);
             return;
         }

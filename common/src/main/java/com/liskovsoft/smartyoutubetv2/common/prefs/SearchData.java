@@ -10,7 +10,6 @@ public class SearchData {
     public static final int SPEECH_RECOGNIZER_GOTEV = 2;
     private static final String SEARCH_DATA = "search_data";
     private static final String DATA_VERSION = "v2";   // penanda layout slot padat
-    private static final int DATA_SLOTS = 10;
     @SuppressLint("StaticFieldLeak")
     private static SearchData sInstance;
     private final AppPrefs mAppPrefs;
@@ -132,8 +131,8 @@ public class SearchData {
 
         String[] split = Helpers.splitData(data);
 
-        if (split.length != DATA_SLOTS || !DATA_VERSION.equals(Helpers.parseStr(split, 0))) {
-            // Layout lama: masih memuat slot fitur yang sudah dihapus. Baca pakai posisi lama.
+        if (split == null || !DATA_VERSION.equals(Helpers.parseStr(split, 0))) {
+            // Data lama (layout slot lama) atau belum ada data: baca pakai posisi lama.
             restoreLegacyState(split);
             return;
         }

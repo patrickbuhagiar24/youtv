@@ -16,7 +16,6 @@ public class GeneralData implements ProfileChangeListener {
     public static final int SCREENSAVER_TIMEOUT_NEVER = 0;
     private static final String GENERAL_DATA = "general_data";
     private static final String DATA_VERSION = "v2";   // penanda layout slot padat
-    private static final int DATA_SLOTS = 42;
     public static final int EXIT_NONE = 0;
     public static final int EXIT_DOUBLE_BACK = 1;
     public static final int EXIT_SINGLE_BACK = 2;
@@ -480,8 +479,8 @@ public class GeneralData implements ProfileChangeListener {
 
         String[] split = Helpers.splitData(data);
 
-        if (split.length != DATA_SLOTS || !DATA_VERSION.equals(Helpers.parseStr(split, 0))) {
-            // Layout lama: masih memuat slot fitur yang sudah dihapus. Baca pakai posisi lama.
+        if (split == null || !DATA_VERSION.equals(Helpers.parseStr(split, 0))) {
+            // Data lama (layout slot lama) atau belum ada data: baca pakai posisi lama.
             restoreLegacyState(split);
             return;
         }
