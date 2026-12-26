@@ -53,13 +53,10 @@ public class PlayerTweaksData implements ProfileChangeListener {
     private static PlayerTweaksData sInstance;
     private final AppPrefs mPrefs;
     private boolean mIsAmlogicFixEnabled;
-    private boolean mIsAmazonFrameDropFixEnabled;
-    private boolean mIsSonyFrameDropFixEnabled;
     private boolean mIsSnapToVsyncDisabled;
     private boolean mIsProfileLevelCheckSkipped;
     private boolean mIsSWDecoderForced;
     private boolean mIsTextureViewEnabled;
-    private boolean mIsSetOutputSurfaceWorkaroundEnabled;
     private boolean mIsAudioSyncFixEnabled;
     private boolean mIsKeepFinishedActivityEnabled;
     private boolean mIsHlsStreamsForced;
@@ -103,7 +100,6 @@ public class PlayerTweaksData implements ProfileChangeListener {
     private boolean mIsQuickSkipVideosEnabled;
     private boolean mIsQuickSkipVideosAltEnabled;
     private boolean mIsQuickSkipChaptersEnabled;
-    private boolean mIsOculusQuestFixEnabled;
     private boolean mIsAudioFocusEnabled;
     private boolean mIsNetworkErrorFixingDisabled;
     private boolean mIsDontResizeVideoToFitDialogEnabled;
@@ -132,24 +128,6 @@ public class PlayerTweaksData implements ProfileChangeListener {
 
     public void setAmlogicFixEnabled(boolean enable) {
         mIsAmlogicFixEnabled = enable;
-        persistData();
-    }
-
-    public boolean isAmazonFrameDropFixEnabled() {
-        return mIsAmazonFrameDropFixEnabled;
-    }
-
-    public void setAmazonFrameDropFixEnabled(boolean enable) {
-        mIsAmazonFrameDropFixEnabled = enable;
-        persistData();
-    }
-
-    public boolean isSonyFrameDropFixEnabled() {
-        return mIsSonyFrameDropFixEnabled;
-    }
-
-    public void setSonyFrameDropFixEnabled(boolean enable) {
-        mIsSonyFrameDropFixEnabled = enable;
         persistData();
     }
 
@@ -189,19 +167,10 @@ public class PlayerTweaksData implements ProfileChangeListener {
         persistData();
     }
 
-    public boolean isSetOutputSurfaceWorkaroundEnabled() {
-        return mIsSetOutputSurfaceWorkaroundEnabled;
-    }
-
     /**
      * Need to be enabled on older version of ExoPlayer (e.g. 2.10.6).<br/>
      * It's because there's no tweaks for modern devices.
      */
-    public void setSetOutputSurfaceWorkaroundEnabled(boolean enable) {
-        mIsSetOutputSurfaceWorkaroundEnabled = enable;
-        persistData();
-    }
-
     public boolean isAudioSyncFixEnabled() {
         return mIsAudioSyncFixEnabled;
     }
@@ -401,15 +370,6 @@ public class PlayerTweaksData implements ProfileChangeListener {
 
     public void setSpeedButtonOldBehaviorEnabled(boolean enable) {
         mIsSpeedButtonOldBehaviorEnabled = enable;
-        persistData();
-    }
-
-    public boolean isOculusQuestFixEnabled() {
-        return mIsOculusQuestFixEnabled;
-    }
-
-    public void setOculusQuestFixEnabled(boolean enable) {
-        mIsOculusQuestFixEnabled = enable;
         persistData();
     }
 
@@ -719,14 +679,12 @@ public class PlayerTweaksData implements ProfileChangeListener {
         String[] split = Helpers.splitData(data);
 
         mIsAmlogicFixEnabled = Helpers.parseBoolean(split, 0, false);
-        mIsAmazonFrameDropFixEnabled = Helpers.parseBoolean(split, 1, false);
         mIsSnapToVsyncDisabled = Helpers.parseBoolean(split, 2, false);
         mIsProfileLevelCheckSkipped = Helpers.parseBoolean(split, 3, false);
         mIsSWDecoderForced = Helpers.parseBoolean(split, 4, false);
         mIsTextureViewEnabled = Helpers.parseBoolean(split, 5, false);
         // Need to be enabled (?) on older version of ExoPlayer (e.g. 2.10.6).
         // It's because there's no tweaks for modern devices.
-        mIsSetOutputSurfaceWorkaroundEnabled = Helpers.parseBoolean(split, 7, true);
         mIsAudioSyncFixEnabled = Helpers.parseBoolean(split, 8, false);
         mIsKeepFinishedActivityEnabled = Helpers.parseBoolean(split, 9, false);
         mIsHlsStreamsForced = Helpers.parseBoolean(split, 10, false);
@@ -749,7 +707,6 @@ public class PlayerTweaksData implements ProfileChangeListener {
         //mPlayerDataSource = Helpers.parseInt(split, 26, PLAYER_DATA_SOURCE_DEFAULT);
         mUnlockAllFormats = Helpers.parseBoolean(split, 27, false);
         mIsDashUrlStreamsForced = Helpers.parseBoolean(split, 28, false);
-        mIsSonyFrameDropFixEnabled = Helpers.parseBoolean(split, 29, false);
         mIsBufferOnStreamsDisabled = Helpers.parseBoolean(split, 30, false);
         // Cause severe garbage collector stuttering
         mIsSectionPlaylistEnabled = Helpers.parseBoolean(split, 31, Utils.isEnoughRam());
@@ -768,7 +725,6 @@ public class PlayerTweaksData implements ProfileChangeListener {
         mIsLoopShortsEnabled = Helpers.parseBoolean(split, 44, true);
         mIsQuickSkipShortsEnabled = Helpers.parseBoolean(split, 45, true);
         mIsRememberPositionOfLiveVideosEnabled = Helpers.parseBoolean(split, 46, true);
-        mIsOculusQuestFixEnabled = Helpers.parseBoolean(split, 47, false); // ONLY Amlogic p291: bukan Oculus Quest
         // mPlayerDataSource was here
         // Cronet is buffering too, unfortunately, so leave the default as a safest method (e.g. for "strtarmenia")
         // mPlayerDataSource = Helpers.parseInt(split, 48, PLAYER_DATA_SOURCE_DEFAULT);
@@ -801,18 +757,18 @@ public class PlayerTweaksData implements ProfileChangeListener {
 
     private void persistDataInt() {
         mPrefs.setProfileData(VIDEO_PLAYER_TWEAKS_DATA, Helpers.mergeData(
-                mIsAmlogicFixEnabled, mIsAmazonFrameDropFixEnabled, mIsSnapToVsyncDisabled,
+                mIsAmlogicFixEnabled, null, mIsSnapToVsyncDisabled,
                 mIsProfileLevelCheckSkipped, mIsSWDecoderForced, mIsTextureViewEnabled,
-                null, mIsSetOutputSurfaceWorkaroundEnabled, mIsAudioSyncFixEnabled, mIsKeepFinishedActivityEnabled, mIsHlsStreamsForced,
+                null, null, mIsAudioSyncFixEnabled, mIsKeepFinishedActivityEnabled, mIsHlsStreamsForced,
                 mIsPlaybackNotificationsDisabled, mIsTunneledPlaybackEnabled, mPlayerButtons,
                 null, mIsAltPresetsEnabled, mIsRememberPositionOfShortVideosEnabled, mIsSuggestionsDisabled,
                 mIsAvcOverVp9Preferred, mIsChatPlacedLeft, mIsRealChannelIconEnabled, mPixelRatio, mIsQualityInfoBitrateEnabled,
                 mIsSpeedButtonOldBehaviorEnabled, mIsButtonLongClickEnabled, mIsLongSpeedListEnabled, mPlayerDataSource, mUnlockAllFormats,
-                mIsDashUrlStreamsForced, mIsSonyFrameDropFixEnabled, mIsBufferOnStreamsDisabled, mIsSectionPlaylistEnabled,
+                mIsDashUrlStreamsForced, null, mIsBufferOnStreamsDisabled, mIsSectionPlaylistEnabled,
                 mIsScreenOffTimeoutEnabled, mScreenOffTimeoutSec, mIsUIAnimationsEnabled, mIsLikesCounterEnabled, mIsChapterNotificationEnabled,
                 mScreenOffDimmingPercents, mIsBootScreenOffEnabled, mIsPlayerUiOnNextEnabled, mIsPlayerAutoVolumeEnabled, mIsSyncRowButtonIndexEnabled,
                 mIsUnsafeAudioFormatsEnabled, null, mIsLoopShortsEnabled, mIsQuickSkipShortsEnabled, mIsRememberPositionOfLiveVideosEnabled,
-                mIsOculusQuestFixEnabled, null, mIsExtraLongSpeedListEnabled, mIsQuickSkipVideosEnabled, mIsNetworkErrorFixingDisabled, mIsCommentsPlacedLeft,
+                null, null, mIsExtraLongSpeedListEnabled, mIsQuickSkipVideosEnabled, mIsNetworkErrorFixingDisabled, mIsCommentsPlacedLeft,
                 null, mIsAudioFocusEnabled, mIsDontResizeVideoToFitDialogEnabled, mIsSuggestionsHorizontallyScrolled,
                 mIsQuickSkipShortsAltEnabled, mIsQuickSkipVideosAltEnabled, mIsAudioTimeStretchingEnabled, mIsQueueRespectsPlaybackMode, null,
                 mIsLiveEdgeEnabled, mIsQuickSkipChaptersEnabled

@@ -35,7 +35,6 @@ public class GeneralData implements ProfileChangeListener {
     public static final int ACTION_SEARCH = 7;
     private static GeneralData sInstance;
     private final AppPrefs mPrefs;
-    private String mBackupZipName;
     private int mAppExitShortcut;
     private int mPlayerExitShortcut;
     private int mSearchExitShortcut;
@@ -46,7 +45,6 @@ public class GeneralData implements ProfileChangeListener {
     private int mScreensaverTimeoutMs;
     private int mScreensaverDimmingPercents;
     private boolean mIsProxyEnabled;
-    private boolean mIsBridgeCheckEnabled;
     private boolean mIsOkButtonLongPressDisabled;
     private String mLastPlaylistId;
     private String mLastPlaylistTitle;
@@ -60,30 +58,22 @@ public class GeneralData implements ProfileChangeListener {
     private boolean mIsHideShortsFromHomeEnabled;
     private boolean mIsHideShortsFromHistoryEnabled;
     private boolean mIsScreensaverDisabled;
-    private boolean mIsVPNEnabled;
     private boolean mIsGlobalClockEnabled;
     private String mSettingsPassword;
     private String mMasterPassword;
     private boolean mIsChildModeEnabled;
     private boolean mIsHistoryEnabled;
     private int mHistoryState;
-    private boolean mIsAltAppIconEnabled;
-    private int mVersionCode;
     private boolean mIsSelectChannelSectionEnabled;
-    private boolean mIsOldUpdateNotificationsEnabled;
     private boolean mIsRememberSubscriptionsPositionEnabled;
     private boolean mIsRememberPinnedPositionEnabled;
     private boolean mIsRemapDpadLeftToVolumeEnabled;
     private boolean mIsHideWatchedFromNotificationsEnabled;
-    private List<String> mChangelog;
     private Map<String, Integer> mPlaylistOrder;
     private List<Video> mPendingStreams;
     private boolean mIsFullscreenModeEnabled;
     private Map<Integer, Video> mSelectedItems;
     private boolean mIsFirstUseTooltipEnabled;
-    private boolean mIsDeviceSpecificBackupEnabled;
-    private int mGDriveBackupFreqDays;
-    private int mLocalDriveBackupFreqDays;
     private List<Video> mOldPinnedItems;
     private boolean mIsRemapSToSpeedToggleEnabled;
     private final Runnable mPersistStateInt = this::persistStateInt;
@@ -100,15 +90,6 @@ public class GeneralData implements ProfileChangeListener {
         }
 
         return sInstance;
-    }
-
-    public String getBackupZipName() {
-        return mBackupZipName;
-    }
-
-    public void setBackupZipName(String backupZipName) {
-        mBackupZipName = backupZipName;
-        persistState();
     }
 
     public int getAppExitShortcut() {
@@ -264,24 +245,6 @@ public class GeneralData implements ProfileChangeListener {
         persistState();
     }
 
-    public boolean isVPNEnabled() {
-        return mIsVPNEnabled;
-    }
-
-    public void setVPNEnabled(boolean enable) {
-        mIsVPNEnabled = enable;
-        persistState();
-    }
-
-    public boolean isBridgeCheckEnabled() {
-        return mIsBridgeCheckEnabled;
-    }
-
-    public void setBridgeCheckEnabled(boolean enable) {
-        mIsBridgeCheckEnabled = enable;
-        persistState();
-    }
-
     public boolean isOkButtonLongPressDisabled() {
         return mIsOkButtonLongPressDisabled;
     }
@@ -402,26 +365,6 @@ public class GeneralData implements ProfileChangeListener {
         persistState();
     }
 
-    public boolean isAltAppIconEnabled() {
-        return mIsAltAppIconEnabled;
-    }
-
-    public void setAltAppIconEnabled(boolean enable) {
-        mIsAltAppIconEnabled = enable;
-
-        persistState();
-    }
-
-    public int getVersionCode() {
-        return mVersionCode;
-    }
-
-    public void setVersionCode(int code) {
-        mVersionCode = code;
-
-        persistState();
-    }
-
     public boolean isSelectChannelSectionEnabled() {
         return mIsSelectChannelSectionEnabled;
     }
@@ -429,15 +372,6 @@ public class GeneralData implements ProfileChangeListener {
     public void setSelectChannelSectionEnabled(boolean enabled) {
         mIsSelectChannelSectionEnabled = enabled;
 
-        persistState();
-    }
-
-    public boolean isOldUpdateNotificationsEnabled() {
-        return mIsOldUpdateNotificationsEnabled;
-    }
-
-    public void setOldUpdateNotificationsEnabled(boolean enable) {
-        mIsOldUpdateNotificationsEnabled = enable;
         persistState();
     }
 
@@ -472,48 +406,12 @@ public class GeneralData implements ProfileChangeListener {
         mSelectedItems.remove(sectionId);
     }
 
-    public List<String> getChangelog() {
-        return mChangelog;
-    }
-
-    public void setChangelog(List<String> changelog) {
-        mChangelog = changelog;
-        persistState();
-    }
-
     public boolean isFirstUseTooltipEnabled() {
         return mIsFirstUseTooltipEnabled;
     }
 
     public void setFirstUseTooltipEnabled(boolean enable) {
         mIsFirstUseTooltipEnabled = enable;
-        persistState();
-    }
-
-    public boolean isDeviceSpecificBackupEnabled() {
-        return mIsDeviceSpecificBackupEnabled;
-    }
-
-    public void setDeviceSpecificBackupEnabled(boolean enable) {
-        mIsDeviceSpecificBackupEnabled = enable;
-        persistState();
-    }
-
-    public int getGDriveBackupFreqDays() {
-        return mGDriveBackupFreqDays;
-    }
-
-    public void setGDriveBackupFreqDays(int freqDays) {
-        mGDriveBackupFreqDays = freqDays;
-        persistState();
-    }
-
-    public int getLocalDriveBackupFreqDays() {
-        return mLocalDriveBackupFreqDays;
-    }
-
-    public void setLocalDriveBackupFreqDays(int freqDays) {
-        mLocalDriveBackupFreqDays = freqDays;
         persistState();
     }
 
@@ -580,7 +478,6 @@ public class GeneralData implements ProfileChangeListener {
 
         String[] split = Helpers.splitData(data);
 
-        mBackupZipName = Helpers.parseStr(split, 0);
         //mBootSectionId = Helpers.parseInt(split, 1, MediaGroup.TYPE_HOME);
         //mIsSettingsSectionEnabled = Helpers.parseBoolean(split, 2, true);
         mAppExitShortcut = Helpers.parseInt(split, 3, EXIT_DOUBLE_BACK);
@@ -591,7 +488,6 @@ public class GeneralData implements ProfileChangeListener {
         mFastForwardRewindAction = Helpers.parseInt(split, 8, ACTION_UNDEFINED);
         //mScreenDimmingTimeoutMs = Helpers.parseInt(split, 9, 1);
         mIsProxyEnabled = Helpers.parseBoolean(split, 10, false);
-        mIsBridgeCheckEnabled = Helpers.parseBoolean(split, 11, true);
         mIsOkButtonLongPressDisabled = Helpers.parseBoolean(split, 12, false);
         mLastPlaylistId = Helpers.parseStr(split, 13);
         //String selectedSections = Helpers.parseStr(split, 14);
@@ -607,7 +503,6 @@ public class GeneralData implements ProfileChangeListener {
         mIsHideShortsFromHomeEnabled = Helpers.parseBoolean(split, 24, false);
         mIsHideShortsFromHistoryEnabled = Helpers.parseBoolean(split, 25, false);
         mIsScreensaverDisabled = Helpers.parseBoolean(split, 26, true);
-        mIsVPNEnabled = Helpers.parseBoolean(split, 27, false);
         mLastPlaylistTitle = Helpers.parseStr(split, 28);
         mPlaylistOrder = Helpers.parseMap(split, 29, Helpers::parseStr, Helpers::parseInt);
         //String pendingStreams = Helpers.parseStr(split, 30);
@@ -619,13 +514,10 @@ public class GeneralData implements ProfileChangeListener {
         mIsHistoryEnabled = Helpers.parseBoolean(split, 35, true);
         mScreensaverTimeoutMs = Helpers.parseInt(split, 36, 60 * 1_000);
         // ScreensaverMode was here
-        mIsAltAppIconEnabled = Helpers.parseBoolean(split, 38, false);
-        mVersionCode = Helpers.parseInt(split, 39, -1);
         mIsSelectChannelSectionEnabled = Helpers.parseBoolean(split, 40, true);
         mMasterPassword = Helpers.parseStr(split, 41);
         // StackOverflow on old devices?
         //mIsOldHomeLookEnabled = Helpers.parseBoolean(split, 42, Build.VERSION.SDK_INT <= 19);
-        mIsOldUpdateNotificationsEnabled = Helpers.parseBoolean(split, 43, false);
         mScreensaverDimmingPercents = Helpers.parseInt(split, 44, 80);
         mNextPreviousAction = Helpers.parseInt(split, 45, ACTION_UNDEFINED);
         mIsRemapPlayToOKEnabled = Helpers.parseBoolean(split, 46, false);
@@ -639,7 +531,6 @@ public class GeneralData implements ProfileChangeListener {
         mIsRemapDpadLeftToVolumeEnabled = Helpers.parseBoolean(split, 54, false);
         //mIsRemapNextToFastForwardEnabled = Helpers.parseBoolean(split, 55, false);
         mIsHideWatchedFromNotificationsEnabled = Helpers.parseBoolean(split, 56, false);
-        mChangelog = Helpers.parseStrList(split, 57);
         mPlayerExitShortcut = Helpers.parseInt(split, 58, EXIT_SINGLE_BACK);
         // StackOverflow on old devices?
         //mIsOldChannelLookEnabled = Helpers.parseBoolean(split, 59, Build.VERSION.SDK_INT <= 19);
@@ -648,12 +539,9 @@ public class GeneralData implements ProfileChangeListener {
         mIsRememberPinnedPositionEnabled = Helpers.parseBoolean(split, 62, false);
         mSelectedItems = Helpers.parseMap(split, 63, Helpers::parseInt, Video::fromString);
         mIsFirstUseTooltipEnabled = Helpers.parseBoolean(split, 64, true);
-        mIsDeviceSpecificBackupEnabled = Helpers.parseBoolean(split, 65, false);
         //mIsAutoBackupEnabled = Helpers.parseBoolean(split, 66, false);
         //mIsRemapPageDownToSpeedEnabled = Helpers.parseBoolean(split, 67, false);
         mSearchExitShortcut = Helpers.parseInt(split, 68, EXIT_SINGLE_BACK);
-        mGDriveBackupFreqDays = Helpers.parseInt(split, 69, -1);
-        mLocalDriveBackupFreqDays = Helpers.parseInt(split, 70, 1);
         //mIsRemapFastForwardToSpeedToggleEnabled = Helpers.parseBoolean(split, 71, false);
         mIsRemapSToSpeedToggleEnabled = Helpers.parseBoolean(split, 72, true);
     }
@@ -668,19 +556,19 @@ public class GeneralData implements ProfileChangeListener {
 
     private void persistStateInt() {
         // Zero index is skipped. Selected sections were there.
-        mPrefs.setProfileData(GENERAL_DATA, Helpers.mergeData(mBackupZipName, null, null, mAppExitShortcut, mIsReturnToLauncherEnabled,
+        mPrefs.setProfileData(GENERAL_DATA, Helpers.mergeData(null, null, null, mAppExitShortcut, mIsReturnToLauncherEnabled,
                 mBackgroundShortcut, mOldPinnedItems, mIsHideShortsFromSubscriptionsEnabled,
-                mFastForwardRewindAction, null, mIsProxyEnabled, mIsBridgeCheckEnabled, mIsOkButtonLongPressDisabled, mLastPlaylistId,
+                mFastForwardRewindAction, null, mIsProxyEnabled, null, mIsOkButtonLongPressDisabled, mLastPlaylistId,
                 null, mIsHideUpcomingEnabled, mPageUpDownAction, null, mChannelUpDownAction, null, null, null, null, null,
-                mIsHideShortsFromHomeEnabled, mIsHideShortsFromHistoryEnabled, mIsScreensaverDisabled, mIsVPNEnabled, mLastPlaylistTitle,
+                mIsHideShortsFromHomeEnabled, mIsHideShortsFromHistoryEnabled, mIsScreensaverDisabled, null, mLastPlaylistTitle,
                 mPlaylistOrder, mPendingStreams, mIsGlobalClockEnabled, null, mSettingsPassword, mIsChildModeEnabled, mIsHistoryEnabled,
-                mScreensaverTimeoutMs, null, mIsAltAppIconEnabled, mVersionCode, mIsSelectChannelSectionEnabled, mMasterPassword,
-                null, mIsOldUpdateNotificationsEnabled, mScreensaverDimmingPercents, mNextPreviousAction, mIsRemapPlayToOKEnabled,
+                mScreensaverTimeoutMs, null, null, null, mIsSelectChannelSectionEnabled, mMasterPassword,
+                null, null, mScreensaverDimmingPercents, mNextPreviousAction, mIsRemapPlayToOKEnabled,
                 mHistoryState, mIsRememberSubscriptionsPositionEnabled, null, mIsRemapNumbersToSpeedEnabled, mDpadUpDownAction,
                 null, null, mIsRemapDpadLeftToVolumeEnabled, null,
-                mIsHideWatchedFromNotificationsEnabled, mChangelog, mPlayerExitShortcut, null, mIsFullscreenModeEnabled, null,
-                mIsRememberPinnedPositionEnabled, mSelectedItems, mIsFirstUseTooltipEnabled, mIsDeviceSpecificBackupEnabled, null,
-                null, mSearchExitShortcut, mGDriveBackupFreqDays, mLocalDriveBackupFreqDays, null,
+                mIsHideWatchedFromNotificationsEnabled, null, mPlayerExitShortcut, null, mIsFullscreenModeEnabled, null,
+                mIsRememberPinnedPositionEnabled, mSelectedItems, mIsFirstUseTooltipEnabled, null, null,
+                null, mSearchExitShortcut, null, null, null,
                 mIsRemapSToSpeedToggleEnabled));
     }
 
