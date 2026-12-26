@@ -36,7 +36,6 @@ import com.github.vkay94.dtpv.DoubleTapPlayerView;
 import com.github.vkay94.dtpv.youtube.YouTubeOverlay;
 import com.github.vkay94.dtpv.youtube.YouTubeOverlay.PerformListener;
 import com.google.android.exoplayer2.ControlDispatcher;
-import com.google.android.exoplayer2.DefaultControlDispatcher;
 import com.google.android.exoplayer2.DefaultRenderersFactory;
 import com.google.android.exoplayer2.Player;
 import com.google.android.exoplayer2.SimpleExoPlayer;
@@ -660,21 +659,6 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             @Override
             public void onSkipToNext(Player player, ControlDispatcher controlDispatcher) {
                 mPlaybackPresenter.onNextClicked();
-            }
-        });
-
-        // Fix exoplayer pause when switching AFR. The code seems buggy.
-        mMediaSessionConnector.setControlDispatcher(new DefaultControlDispatcher() {
-            @Override
-            public boolean dispatchSetPlayWhenReady(Player player, boolean playWhenReady) {
-                // Fix exoplayer pause after activity is resumed (AFR switching).
-                // It's tied to activity state transitioning because window has different mode.
-                // NOTE: may be a problems with background playback or bluetooth button events
-                if (System.currentTimeMillis() - getPlayerData().getAfrSwitchTimeMs() < 5_000) {
-                    return false;
-                }
-
-                return super.dispatchSetPlayWhenReady(player, playWhenReady);
             }
         });
     }

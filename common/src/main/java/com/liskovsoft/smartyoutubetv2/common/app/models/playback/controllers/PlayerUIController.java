@@ -31,7 +31,6 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.ChannelPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.SearchPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMenuPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMenuPresenter.VideoMenuCallback;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.AutoFrameRateSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.SubtitleTrack;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
@@ -382,7 +381,6 @@ public class PlayerUIController extends BasePlayerController {
         setSubtitleButtonState();
         getPlayer().setButtonState(R.id.action_rotate, getPlayerData().getRotationAngle() == 0 ? PlayerUI.BUTTON_OFF : PlayerUI.BUTTON_ON);
         getPlayer().setButtonState(R.id.action_subscribe, metadata.isSubscribed() ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
-        getPlayer().setButtonState(R.id.action_afr, getPlayerData().isAfrEnabled() ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
     }
 
     @Override
@@ -591,8 +589,6 @@ public class PlayerUIController extends BasePlayerController {
             onSubscribe(buttonState);
         } else if (buttonId == R.id.action_sound_off) {
             applySoundOff(buttonState);
-        } else if (buttonId == R.id.action_afr) {
-            applyAfr(buttonState);
         } else if (buttonId == R.id.action_repeat) {
             applyRepeatMode(buttonState);
         } else if (buttonId == R.id.action_channel) {
@@ -632,8 +628,6 @@ public class PlayerUIController extends BasePlayerController {
             showNotificationsDialog();
         } else if (buttonId == R.id.action_sound_off) {
             showSoundOffDialog();
-        } else if (buttonId == R.id.action_afr) {
-            AutoFrameRateSettingsPresenter.instance(getContext()).show(() -> applyAfr(getPlayerData().isAfrEnabled() ? PlayerUI.BUTTON_OFF : PlayerUI.BUTTON_ON));
         } else if (buttonId == R.id.action_repeat) {
             showPlaybackModeDialog();
         } else if (buttonId == R.id.lb_control_closed_captioning) {
@@ -1055,16 +1049,6 @@ public class PlayerUIController extends BasePlayerController {
             getPlayer().setButtonState(R.id.action_sound_off,
                     (getPlayer().getAudioFormat().isDefault() || getPlayerData().getPlayerVolume() == 0) ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
         }
-    }
-
-    private void applyAfr(int buttonState) {
-        if (getPlayer() == null) {
-            return;
-        }
-
-        getPlayerData().setAfrEnabled(buttonState == PlayerUI.BUTTON_OFF);
-        getController(AutoFrameRateController.class).applyAfr();
-        getPlayer().setButtonState(R.id.action_afr, buttonState == PlayerUI.BUTTON_OFF ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
     }
 
     private void applyRepeatMode(int buttonState) {
