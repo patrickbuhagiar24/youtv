@@ -32,8 +32,6 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
-import android.provider.Settings.Secure;
-import android.telephony.TelephonyManager;
 import android.text.Spannable;
 import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
@@ -57,7 +55,6 @@ import androidx.core.content.ContextCompat;
 import androidx.core.graphics.ColorUtils;
 
 import com.jakewharton.processphoenix.ProcessPhoenix;
-import com.liskovsoft.sharedutils.helpers.AppInfoHelpers;
 import com.liskovsoft.sharedutils.helpers.DeviceHelpers;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
@@ -81,18 +78,15 @@ import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
 import com.liskovsoft.smartyoutubetv2.common.misc.ScreensaverManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.BlockedChannelData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
-import com.liskovsoft.smartyoutubetv2.common.prefs.HiddenPrefs;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 
 import java.io.IOException;
-import java.io.UnsupportedEncodingException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.UUID;
 
 import okhttp3.Call;
 import okhttp3.Callback;
@@ -1004,50 +998,6 @@ public class Utils {
                 String.format("%s (%s)", tooltip, context.getString(R.string.long_press_for_options)) : tooltip;
     }
 
-    private static String createTransactionID() {
-        return UUID.randomUUID().toString().replaceAll("-", "").toUpperCase();
-    }
-
-    /**
-     * https://stackoverflow.com/a/5626208/1279056<br/>
-     * https://stackoverflow.com/a/40237325/1279056
-     */
-    @SuppressWarnings("MissingPermission")
-    public static String getUniqueId(Context context) {
-        String uniqueId = HiddenPrefs.instance(context).getUniqueId();
-
-        if (uniqueId == null) {
-            UUID uuid = null;
-            @SuppressLint("HardwareIds")
-            final String androidId = Secure.getString(
-                    context.getContentResolver(), Secure.ANDROID_ID);
-            // Use the Android ID unless it's broken, in which case
-            // fallback on deviceId,
-            // unless it's not available, then fallback on a random
-            // number which we store to a prefs file
-            try {
-                if (!"9774d56d682e549c".equals(androidId)) {
-                    uuid = UUID.nameUUIDFromBytes(androidId
-                            .getBytes("utf8"));
-                } else {
-                    @SuppressLint("HardwareIds")
-                    final String deviceId = ((TelephonyManager) context.getSystemService(Context.TELEPHONY_SERVICE)).getDeviceId();
-                    uuid = deviceId != null ? UUID
-                            .nameUUIDFromBytes(deviceId
-                                    .getBytes("utf8")) : UUID
-                            .randomUUID();
-                }
-            } catch (UnsupportedEncodingException e) {
-                Log.e(TAG, e.getMessage());
-            }
-
-            uniqueId = uuid != null ? uuid.toString() : createTransactionID();
-            HiddenPrefs.instance(context).setUniqueId(uniqueId);
-        }
-
-        return uniqueId;
-    }
-
     public static <T> boolean chainProcess(List<T> listeners, ChainProcessor<T> processor) {
         boolean result = false;
 
@@ -1223,11 +1173,6 @@ public class Utils {
         }
 
         return builder;
-    }
-
-    public static boolean isSharedDirRestricted(Context context) {
-        // Android 11+: only backup through the file manager (no shared dir)
-        return AppInfoHelpers.getRealSdkVersion(context) > 29;
     }
 
     public static boolean fixRetrofitErrors(@NonNull Context context, Throwable error) {
