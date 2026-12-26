@@ -66,13 +66,7 @@ public class GridFragmentHelper {
         int displayWidthPx;
 
         // Take into the account screen orientation (e.g. when running on phone)
-        if (VERSION.SDK_INT >= 30 && Helpers.isCutoutMode(context)) {
-            // Take into the account screen cutout/notch area
-            Rect bounds = context.getSystemService(WindowManager.class)
-                    .getCurrentWindowMetrics().getBounds();
-
-            displayWidthPx = Math.max(bounds.width(), bounds.height());
-        } else {
+        {
             // Use regular display metrics
             DisplayMetrics displayMetrics = res.getDisplayMetrics();
             displayWidthPx = Math.max(displayMetrics.widthPixels, displayMetrics.heightPixels);

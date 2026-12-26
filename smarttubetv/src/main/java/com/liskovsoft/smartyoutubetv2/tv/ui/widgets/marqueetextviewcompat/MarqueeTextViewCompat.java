@@ -95,11 +95,7 @@ public class MarqueeTextViewCompat extends TextView {
     }
 
     private void init(@Nullable AttributeSet attrs) {
-        if (Build.VERSION.SDK_INT <= 19) {
-            //super.setHorizontallyScrolling(true); // Android 4: Broken grid layout fix
-            super.setEllipsize(TruncateAt.END);
-            return;
-        }
+        
 
         if (attrs != null) {
             TypedArray typedArray = getContext().obtainStyledAttributes(attrs, R.styleable.MarqueeTextViewCompat);
@@ -238,9 +234,7 @@ public class MarqueeTextViewCompat extends TextView {
     }
 
     private void updateFps() {
-        if (Build.VERSION.SDK_INT >= 30) {
-            mFps = (int) getContext().getDisplay().getRefreshRate();
-        } else {
+        {
             WindowManager windowManager =
                     (WindowManager) getContext().getSystemService(Context.WINDOW_SERVICE);
             mFps = (int) windowManager.getDefaultDisplay().getRefreshRate();
@@ -249,9 +243,6 @@ public class MarqueeTextViewCompat extends TextView {
 
     private void updateTextFullyVisible() {
         mIsTextFullyVisible = true;
-
-        // Android 4: Broken grid layout fix
-        if (Build.VERSION.SDK_INT <= 19) return;
 
         Layout layout = getLayout();
         if (layout == null) return;
@@ -348,9 +339,6 @@ public class MarqueeTextViewCompat extends TextView {
 
     @Override
     public void setEllipsize(TruncateAt where) {
-        if (Build.VERSION.SDK_INT <= 19)
-            return;
-
         mIsMarqueeEnabled = where == TruncateAt.MARQUEE;
 
         updateMarquee();
@@ -363,9 +351,6 @@ public class MarqueeTextViewCompat extends TextView {
     
     @Override
     public void setHorizontallyScrolling(boolean whether) {
-        // Android 4: Broken grid layout fix
-        if (Build.VERSION.SDK_INT <= 19)
-            super.setHorizontallyScrolling(whether);
         // NOP
     }
 

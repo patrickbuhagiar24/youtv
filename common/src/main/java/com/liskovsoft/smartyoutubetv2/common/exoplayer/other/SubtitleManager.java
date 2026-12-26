@@ -136,7 +136,7 @@ public class SubtitleManager implements TextOutput, OnDataChange {
             SubtitleStyle subtitleStyle = getSubtitleStyle();
 
             if (subtitleStyle.isSystem()) {
-                if (VERSION.SDK_INT >= 19) {
+                {
                     applySystemStyle();
                 }
             } else {
@@ -173,7 +173,7 @@ public class SubtitleManager implements TextOutput, OnDataChange {
 
             CaptionStyleCompat style =
                     new CaptionStyleCompat(userStyle.foregroundColor,
-                            userStyle.backgroundColor, VERSION.SDK_INT >= 21 ? userStyle.windowColor : Color.TRANSPARENT,
+                            userStyle.backgroundColor, userStyle.windowColor,
                             userStyle.edgeType,
                             userStyle.edgeColor, userStyle.getTypeface());
             mSubtitleView.setStyle(style);

@@ -32,7 +32,7 @@ public class VolumeBooster implements AudioListener, TickleListener {
 
     @Override
     public void onAudioSessionId(int audioSessionId) {
-        if (VERSION.SDK_INT < 19 || mVolume <= 1) {
+        if (mVolume <= 1) {
             return;
         }
 

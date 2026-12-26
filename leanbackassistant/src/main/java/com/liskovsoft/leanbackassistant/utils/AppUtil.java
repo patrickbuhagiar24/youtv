@@ -78,7 +78,7 @@ public class AppUtil {
 
         int flags = PendingIntent.FLAG_UPDATE_CURRENT;
 
-        if (Build.VERSION.SDK_INT >= 23) {
+        {
             // IllegalArgumentException fix: Targeting S+ (version 31 and above) requires that one of FLAG_IMMUTABLE
             flags |= PendingIntent.FLAG_IMMUTABLE;
         }

@@ -190,13 +190,7 @@ public class ProxyManager {
             InvocationTargetException,
             InstantiationException
     {
-        if (Build.VERSION.SDK_INT < 21) {
-            // https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-4.4.4_r2.0.1/core/java/android/net/ProxyProperties.java#65
-            @SuppressLint("PrivateApi") Class<?> proxyPropClazz = Class.forName("android.net.ProxyProperties");
-            Constructor proxyPropCtor = proxyPropClazz.getDeclaredConstructor(String.class, String.class, String[].class);
-            return proxyPropCtor.newInstance(proxyAddr.getHostString(), Integer.toString(proxyAddr.getPort()), null);
-        }
-        else {
+        {
             return ProxyInfo.buildDirectProxy(proxyAddr.getHostString(), proxyAddr.getPort());
         }
     }
@@ -221,9 +215,7 @@ public class ProxyManager {
             InvocationTargetException,
             ClassNotFoundException
     {
-        if (BuildConfig.DEBUG && Build.VERSION.SDK_INT < 19) {
-            throw new AssertionError("API level must >= 19");
-        }
+        
         Proxy proxy = isProxyEnabled() && mProxy != null ? mProxy : Proxy.NO_PROXY;
         Context appContext = mContext.getApplicationContext();
         PasswdInetSocketAddress proxyAddr = (PasswdInetSocketAddress) proxy.address();
@@ -334,6 +326,6 @@ public class ProxyManager {
     }
 
     public boolean isProxySupported() {
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT;
+        return true;
     }
 }

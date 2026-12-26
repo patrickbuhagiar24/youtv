@@ -545,7 +545,7 @@ public final class LinkifyCompat {
     }
 
     private static String findAddress(String addr) {
-        if (Build.VERSION.SDK_INT >= 28) {
+        {
             return WebView.findAddress(addr);
         }
         return FindAddress.findAddress(addr);

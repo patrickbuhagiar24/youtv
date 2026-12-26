@@ -47,7 +47,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
 
         appendTopButtonsCategory(settingsPresenter);
         appendColorScheme(settingsPresenter);
-        if (Build.VERSION.SDK_INT > 19) {
+        {
             appendCardTextScrollSpeed(settingsPresenter);
         }
         appendCardPreviews(settingsPresenter);
@@ -57,7 +57,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         appendChannelSortingCategory(settingsPresenter);
         //appendPlaylistsCategoryStyle(settingsPresenter);
         appendScaleUI(settingsPresenter);
-        if (Build.VERSION.SDK_INT > 19) {
+        {
             appendVideoGridScale(settingsPresenter);
         }
         //appendTimeFormatCategory(settingsPresenter);
@@ -150,7 +150,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         
         options.add(multilineTitle);
         options.add(multilineSubtitle);
-        if (Build.VERSION.SDK_INT > 19) {
+        {
             options.add(autoScrolledTitle);
         }
         options.add(unlocalizedTitle);

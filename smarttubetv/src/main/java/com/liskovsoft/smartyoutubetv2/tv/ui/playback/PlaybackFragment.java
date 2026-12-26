@@ -205,7 +205,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         // Should be called on earlier stage.
         hideControlsOverlay(true);
 
-        if (Util.SDK_INT > 23) {
+        {
             initializePlayer();
         }
     }
@@ -217,7 +217,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     public void onStop() {
         super.onStop();
 
-        if (Util.SDK_INT > 23) {
+        {
             maybeReleasePlayer();
         }
     }
@@ -226,7 +226,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     public void onResume() {
         super.onResume();
 
-        if ((Util.SDK_INT <= 23 || mPlayer == null)) {
+        if (mPlayer == null) {
             initializePlayer();
         }
 
@@ -245,9 +245,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         // NOTE: don't move this into another place! Multiple components rely on it.
         mPlaybackPresenter.onViewPaused();
 
-        if (Util.SDK_INT <= 23) {
-            maybeReleasePlayer();
-        }
+        
 
         showHideWidgets(false); // PIP mode fix
         //ExoPlayerInitializer.enableAudioFocus(mPlayer, false); // Disable focus in PIP
@@ -285,7 +283,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     }
 
     public void onFinish() {
-        if (Util.SDK_INT > 23) {
+        {
             maybeReleasePlayer();
         }
 
@@ -608,7 +606,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     }
 
     private void createMediaSession() {
-        if (VERSION.SDK_INT <= 19 || getContext() == null) {
+        if (getContext() == null) {
             // Fix Android 4.4 bug: java.lang.IllegalArgumentException: MediaButtonReceiver component may not be null
             return;
         }

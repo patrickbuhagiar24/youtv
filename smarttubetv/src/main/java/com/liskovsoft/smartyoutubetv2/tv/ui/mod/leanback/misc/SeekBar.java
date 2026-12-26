@@ -399,9 +399,7 @@ public final class SeekBar extends View {
     }
 
     private void setHotspot(float x, float y) {
-        if (VERSION.SDK_INT < 21) {
-            return;
-        }
+        
 
         final Drawable bg = getBackground();
         if (bg != null) {

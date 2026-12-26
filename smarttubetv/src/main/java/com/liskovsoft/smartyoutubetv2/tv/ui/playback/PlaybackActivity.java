@@ -138,11 +138,9 @@ public class PlaybackActivity extends LeanbackActivity {
                 Log.d(TAG, "Entering PIP mode...");
 
                 try {
-                    if (Build.VERSION.SDK_INT >= 26) {
+                    {
                         PictureInPictureParams.Builder params = new PictureInPictureParams.Builder();
                         enterPictureInPictureMode(params.build());
-                    } else {
-                        enterPictureInPictureMode();
                     }
                 } catch (Exception e) {
                     // Device doesn't support picture-in-picture mode
@@ -201,10 +199,9 @@ public class PlaybackActivity extends LeanbackActivity {
 
     @Override
     protected void onPause() {
-        boolean hasDialogBug = AppDialogPresenter.instance(this).isDialogShown() && Build.VERSION.SDK_INT <= 23;
         boolean isScreenOff = getPlayerData().getBackgroundMode() != PlayerData.BACKGROUND_MODE_DEFAULT && Utils.isHardScreenOff(this);
 
-        if (hasDialogBug || isScreenOff) {
+        if (isScreenOff) {
             mPlaybackFragment.blockEngine(true);
         }
 
@@ -214,25 +211,7 @@ public class PlaybackActivity extends LeanbackActivity {
 
     @SuppressWarnings("deprecation")
     private void enterBackgroundPlayMode() {
-        if (Build.VERSION.SDK_INT >= 21 && Build.VERSION.SDK_INT < 26) {
-            if (Build.VERSION.SDK_INT == 21) {
-                // Playback pause fix?
-                mPlaybackFragment.showOverlay(true);
-            }
-
-            if (mPlaybackFragment.isPlaying()) {
-                // Argument equals true to notify the system that the activity
-                // wishes to be visible behind other translucent activities
-                if (!requestVisibleBehind(true)) {
-                    // App-specific method to stop playback and release resources
-                    // because call to requestVisibleBehind(true) failed
-                    mPlaybackFragment.onDestroy();
-                }
-            } else {
-                // Argument equals false because the activity is not playing
-                requestVisibleBehind(false);
-            }
-        }
+        
     }
 
     @SuppressWarnings("deprecation")
@@ -288,9 +267,7 @@ public class PlaybackActivity extends LeanbackActivity {
     }
 
     public boolean isInPipMode() {
-        if (Build.VERSION.SDK_INT < 24) {
-            return false;
-        }
+        
 
         return isInPictureInPictureMode();
     }

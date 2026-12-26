@@ -29,7 +29,7 @@ public class LeanbackPreferenceDialogFragment extends Fragment {
     private DialogPreference mPreference;
 
     public LeanbackPreferenceDialogFragment() {
-        if (Build.VERSION.SDK_INT >= 21) {
+        {
             LeanbackPreferenceFragmentTransitionHelperApi21.addTransitions(this);
         }
     }

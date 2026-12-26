@@ -528,19 +528,7 @@ public class UhdHelper {
     }
 
     public static Mode getCurrentMode(Context context) {
-        if (Build.VERSION.SDK_INT < 23) {
-            WindowManager wm = (WindowManager) context.getApplicationContext().getSystemService(Context.WINDOW_SERVICE); // the results will be higher than using the activity context object or the getWindowManager() shortcut
-            Display display = wm.getDefaultDisplay();
-
-            if (display == null) {
-                return null;
-            }
-
-            Point size = new Point();
-            display.getSize(size);
-
-            return new Mode(0, size.x, size.y, display.getRefreshRate());
-        } else {
+        {
             Display display = getCurrentDisplay(context);
 
             if (display == null) {

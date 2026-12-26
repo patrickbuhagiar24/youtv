@@ -67,7 +67,7 @@ public class ViewUtil {
     }
 
     public static void disableMarquee(TextView... textViews) {
-        if (VERSION.SDK_INT <= 19 || textViews == null) { // Android 4: Broken grid layout fix
+        if (textViews == null) { // Android 4: Broken grid layout fix
             return;
         }
 
@@ -84,7 +84,7 @@ public class ViewUtil {
      * <a href="https://stackoverflow.com/questions/3332924/textview-marquee-not-working">More info</a>
      */
     public static void enableMarquee(TextView... textViews) {
-        if (VERSION.SDK_INT <= 19 || textViews == null) { // Android 4: Broken grid layout fix
+        if (textViews == null) { // Android 4: Broken grid layout fix
             return;
         }
 
@@ -127,9 +127,7 @@ public class ViewUtil {
     }
 
     public static void setTextScrollSpeed(TextView textView, float speed) {
-        if (VERSION.SDK_INT <= 19) { // Android 4: Broken grid layout fix
-            return;
-        }
+        
 
         if (textView instanceof MarqueeTextViewCompat) {
             ((MarqueeTextViewCompat) textView).setMarqueeSpeedFactor(speed);
@@ -179,7 +177,7 @@ public class ViewUtil {
     }
 
     public static void enableTransparentDialog(Context context, View rootView) {
-        if (context == null || rootView == null || VERSION.SDK_INT <= 19) {
+        if (context == null || rootView == null) {
             return;
         }
 
@@ -192,7 +190,7 @@ public class ViewUtil {
         int semiTransparent = ContextCompat.getColor(context, R.color.semi_grey);
 
         // Disable shadow outline on parent fragment
-        if (mainContainer instanceof FrameLayout && VERSION.SDK_INT >= 21) {
+        if (mainContainer instanceof FrameLayout) {
             // ViewOutlineProvider: NoClassDefFoundError on API 19
             mainContainer.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
         }
@@ -213,7 +211,7 @@ public class ViewUtil {
     }
 
     public static void enableLeftDialog(Context context, View rootView) {
-        if (context == null || rootView == null || VERSION.SDK_INT <= 19) {
+        if (context == null || rootView == null) {
             return;
         }
 
@@ -269,7 +267,7 @@ public class ViewUtil {
      * Fix SDK 28+ GridLayoutManager broken navigation when using Japanese fonts
      */
     public static void fixApi28BrokenGridNavigation(TextView textView) {
-        if (VERSION.SDK_INT >= 28) {
+        {
             // 1. Disable dynamic line spacing for special characters (prevents expansion for CJK glyphs)
             textView.setFallbackLineSpacing(false);
         }

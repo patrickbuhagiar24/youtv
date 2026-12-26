@@ -73,11 +73,7 @@ public class DisplayUtils {
 
     public static long getDuration(String videoUrl) {
         MediaMetadataRetriever mmr = new MediaMetadataRetriever();
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.ICE_CREAM_SANDWICH) {
-            mmr.setDataSource(videoUrl, new HashMap<>());
-        } else {
-            mmr.setDataSource(videoUrl);
-        }
+        mmr.setDataSource(videoUrl, new HashMap<>());
         return Long.parseLong(mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION));
     }
 }

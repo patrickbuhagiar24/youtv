@@ -41,7 +41,7 @@ public class UpdateChannelsWorker extends Worker {
     }
 
     public static void schedule(Context context) {
-        if (VERSION.SDK_INT >= 23 && GlobalPreferences.instance(context).isChannelsServiceEnabled()) {
+        if (GlobalPreferences.instance(context).isChannelsServiceEnabled()) {
             sIsWorkScheduled = true;
 
             SafeWorkManager workManager = SafeWorkManager.getInstance(context);
@@ -59,7 +59,7 @@ public class UpdateChannelsWorker extends Worker {
     }
 
     public static void cancel(Context context) {
-        if (VERSION.SDK_INT >= 23 && GlobalPreferences.instance(context).isChannelsServiceEnabled()) {
+        if (GlobalPreferences.instance(context).isChannelsServiceEnabled()) {
             Log.d(TAG, "Unregistering Channels update job...");
 
             SafeWorkManager workManager = SafeWorkManager.getInstance(context);
