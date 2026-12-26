@@ -29,7 +29,6 @@ import java.util.Map;
 public class PlayerData extends DataChangeBase implements PlayerConstants, ProfileChangeListener {
     private static final String VIDEO_PLAYER_DATA = "video_player_data";
     private static final String DATA_VERSION = "v2";   // penanda layout slot padat
-    private static final int DATA_SLOTS = 47;
     public static final int OK_ONLY_UI = 0;
     public static final int OK_UI_AND_PAUSE = 1;
     public static final int OK_ONLY_PAUSE = 2;
@@ -671,8 +670,8 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
 
         String[] split = Helpers.splitData(data);
 
-        if (split.length != DATA_SLOTS || !DATA_VERSION.equals(Helpers.parseStr(split, 0))) {
-            // Layout lama: masih memuat slot fitur yang sudah dihapus. Baca pakai posisi lama.
+        if (split == null || !DATA_VERSION.equals(Helpers.parseStr(split, 0))) {
+            // Data lama (layout slot lama) atau belum ada data: baca pakai posisi lama.
             restoreLegacyState(split);
             return;
         }
