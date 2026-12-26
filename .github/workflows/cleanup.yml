@@ -15,8 +15,12 @@ jobs:
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
-            const KEEP = 0;
-            const workflowNames = ["VirusTotal Scan", "Cleanup old workflow runs"];
+            // How many recent runs to keep per workflow (0 = delete everything)
+            const KEEP = {
+              "VirusTotal Scan": 0,
+              "Cleanup old workflow runs": 0,
+              "Build Debug APK": 2   // keep the two newest builds (latest APK source)
+            };
 
             // Get workflow ID
             const workflows = await github.rest.actions.listRepoWorkflows({
@@ -24,7 +28,7 @@ jobs:
               repo: context.repo.repo
             });
 
-            for (const name of workflowNames) {
+            for (const [name, keep] of Object.entries(KEEP)) {
               const wf = workflows.data.workflows.find(w => w.name === name);
               if (!wf) {
                 core.info(`Workflow "${name}" not found, skipping`);
@@ -39,7 +43,7 @@ jobs:
                 per_page: 100
               });
 
-              const toDelete = runs.data.workflow_runs.slice(KEEP);
+              const toDelete = runs.data.workflow_runs.slice(keep);
               core.info(`Deleting ${toDelete.length} old runs`);
 
               for (const run of toDelete) {

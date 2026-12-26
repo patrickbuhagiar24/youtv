@@ -5,6 +5,9 @@ on:
     branches: [ "master" ]
   workflow_dispatch:
 
+permissions:
+  contents: write   # needed to publish the nightly release (update source)
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -30,7 +33,10 @@ jobs:
         run: |
           # Keep the original code to make the nightly and original builds interchangeable
           sed -i "s/versionName \"\(.*\)\"/versionName \"\1-nightly-${{ github.run_number }}\"/" smarttubetv/build.gradle
+          # Monotonic versionCode: the updater app needs a newer code to install over an older build
+          sed -i "s/versionCode 2492/versionCode $((2492 + ${{ github.run_number }}))/" smarttubetv/build.gradle
           echo "VERSION_NAME=$(grep "versionName" smarttubetv/build.gradle | head -n 1 | awk -F'"' '{print $2}')" >> $GITHUB_OUTPUT
+          echo "VERSION_CODE=$(grep "versionCode" smarttubetv/build.gradle | head -n 1 | awk '{print $2}')" >> $GITHUB_OUTPUT
 
       - name: Configure Build Signing
         if: ${{ env.HAS_SIGNING_KEY == 'true' }}
@@ -120,3 +126,35 @@ jobs:
           name: SmartTube_${{ steps.get_version.outputs.VERSION_NAME }}_armeabi-v7a
           path: ./smarttubetv/build/outputs/apk/ststable/release/*.apk
           if-no-files-found: error
+
+      # Sumber update untuk aplikasi pembaru: rilis GitHub "nightly" berisi APK + update.json
+      - name: Publish Update Release
+        if: github.ref == 'refs/heads/master'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION_NAME: ${{ steps.get_version.outputs.VERSION_NAME }}
+          VERSION_CODE: ${{ steps.get_version.outputs.VERSION_CODE }}
+        run: |
+          set -euo pipefail
+          apk=$(ls ./smarttubetv/build/outputs/apk/ststable/release/*.apk | head -n 1)
+          cp "$apk" /tmp/SmartTube-armeabi-v7a.apk
+          sha256=$(sha256sum /tmp/SmartTube-armeabi-v7a.apk | awk '{print $1}')
+          size=$(stat -c%s /tmp/SmartTube-armeabi-v7a.apk)
+          { echo '{'
+            echo "  \"versionCode\": ${VERSION_CODE},"
+            echo "  \"versionName\": \"${VERSION_NAME}\","
+            echo "  \"sha256\": \"${sha256}\","
+            echo "  \"size\": ${size},"
+            echo "  \"applicationId\": \"org.smarttube.stable\","
+            echo "  \"minSdk\": 28,"
+            echo "  \"abi\": \"armeabi-v7a\","
+            echo "  \"apk\": \"SmartTube-armeabi-v7a.apk\""
+            echo '}'
+          } > /tmp/update.json
+          cat /tmp/update.json
+          gh release view nightly >/dev/null 2>&1 || gh release create nightly --title "SmartTube nightly (armeabi-v7a)" --notes "Rolling build for the companion updater app."
+          gh release upload nightly /tmp/SmartTube-armeabi-v7a.apk /tmp/update.json --clobber
+          gh release edit nightly --title "SmartTube nightly (armeabi-v7a)" --notes "Latest build: ${VERSION_NAME} (versionCode ${VERSION_CODE})"
+          echo "### Update source" >> $GITHUB_STEP_SUMMARY
+          echo "Version ${VERSION_NAME} (versionCode ${VERSION_CODE}), sha256 ${sha256}" >> $GITHUB_STEP_SUMMARY
+          echo "https://github.com/${GITHUB_REPOSITORY}/releases/tag/nightly" >> $GITHUB_STEP_SUMMARY
