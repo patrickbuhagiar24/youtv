@@ -19,6 +19,8 @@ import java.util.List;
 
 public class MainUIData extends DataChangeBase implements ProfileChangeListener {
     private static final String MAIN_UI_DATA = "main_ui_data2";
+    private static final String DATA_VERSION = "v2";   // penanda layout slot padat
+    private static final int DATA_SLOTS = 23;
     public static final int CARD_PREVIEW_DISABLED = 0;
     public static final int CARD_PREVIEW_MUTED = 1;
     public static final int CARD_PREVIEW_FULL = 2;
@@ -425,6 +427,67 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
 
         String[] split = Helpers.splitData(data);
 
+        if (split.length != DATA_SLOTS || !DATA_VERSION.equals(Helpers.parseStr(split, 0))) {
+            // Layout lama: masih memuat slot fitur yang sudah dihapus. Baca pakai posisi lama.
+            restoreLegacyState(split);
+            return;
+        }
+
+        mVideoGridScale = Helpers.parseFloat(split, 1, 1.0f); // 4 cards in a row
+        mUIScale = Helpers.parseFloat(split, 2, 1.0f);
+        mColorSchemeIndex = Helpers.parseInt(split, 3, 1);
+        mIsCardMultilineTitleEnabled = Helpers.parseBoolean(split, 4, true);
+        mChannelCategorySorting = Helpers.parseInt(split, 5, CHANNEL_SORTING_LAST_VIEWED);
+        mPlaylistsStyle = Helpers.parseInt(split, 6, PLAYLISTS_STYLE_GRID);
+        mCardTitleLinesNum = Helpers.parseInt(split, 7, 1);
+        mIsCardTextAutoScrollEnabled = Helpers.parseBoolean(split, 8, true);
+        mIsUploadsOldLookEnabled = Helpers.parseBoolean(split, 9, false);
+        mIsUploadsAutoLoadEnabled = Helpers.parseBoolean(split, 10, true);
+        mCardTextScrollSpeed = Helpers.parseFloat(split, 11, 2);
+        mMenuItems = Helpers.parseLong(split, 12, MENU_ITEM_DEFAULT);
+        mTopButtons = Helpers.parseInt(split, 13, TOP_BUTTON_DEFAULT);
+        mThumbQuality = Helpers.parseInt(split, 14, ClickbaitRemover.THUMB_QUALITY_DEFAULT);
+        mIsCardMultilineSubtitleEnabled = Helpers.parseBoolean(split, 15, true);
+        mMenuItemsOrdered = Helpers.parseLongList(split, 16);
+        mIsChannelsFilterEnabled = Helpers.parseBoolean(split, 17, true);
+        mIsChannelSearchBarEnabled = Helpers.parseBoolean(split, 18, true);
+        mIsPinnedChannelRowsEnabled = Helpers.parseBoolean(split, 19, true);
+        mCardPreviewType = Helpers.parseInt(split, 20, CARD_PREVIEW_DISABLED);
+        mIsUnlocalizedTitlesEnabled = Helpers.parseBoolean(split, 21, false);
+        mUiTweaks = Helpers.parseLong(split, 22, UI_TWEAK_DEFAULT);
+
+        int idx = -1;
+        for (Long menuItem : MENU_ITEM_DEFAULT_ORDER) {
+            idx++;
+            if (!mMenuItemsOrdered.contains(menuItem)) {
+                if (idx < mMenuItemsOrdered.size()) {
+                    mMenuItemsOrdered.add(idx, menuItem);
+                } else {
+                    mMenuItemsOrdered.add(menuItem);
+                }
+
+                boolean isEnabled = (MENU_ITEM_DEFAULT & menuItem) == menuItem;
+                if (isEnabled) {
+                    mMenuItems |= menuItem;
+                }
+            }
+        }
+
+        for (ContextMenuProvider provider : new ContextMenuManager(mContext).getProviders()) {
+            if (!mMenuItemsOrdered.contains(provider.getId())) {
+                mMenuItemsOrdered.add(provider.getId());
+            }
+        }
+
+        if (mColorSchemes.size() <= mColorSchemeIndex) {
+            mColorSchemeIndex = mColorSchemes.size() - 1;
+        }
+        
+        updateDefaultValues();
+    }
+
+    /** Posisi slot dari build lama (sebelum layout dipadatkan). Nilainya pindah saat penyimpanan berikutnya. */
+    private void restoreLegacyState(String[] split) {
         //mIsCardAnimatedPreviewsEnabled = Helpers.parseBoolean(split, 0, true);
         mVideoGridScale = Helpers.parseFloat(split, 1, 1.0f); // 4 cards in a row
         mUIScale = Helpers.parseFloat(split, 2, 1.0f);
@@ -490,11 +553,10 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     }
 
     private void persistStateInt() {
-        mPrefs.setProfileData(MAIN_UI_DATA, Helpers.mergeData(null,
-                mVideoGridScale, mUIScale, mColorSchemeIndex, mIsCardMultilineTitleEnabled,
+        mPrefs.setProfileData(MAIN_UI_DATA, Helpers.mergeData(DATA_VERSION, mVideoGridScale, mUIScale, mColorSchemeIndex, mIsCardMultilineTitleEnabled,
                 mChannelCategorySorting, mPlaylistsStyle, mCardTitleLinesNum, mIsCardTextAutoScrollEnabled,
                 mIsUploadsOldLookEnabled, mIsUploadsAutoLoadEnabled, mCardTextScrollSpeed, mMenuItems, mTopButtons,
-                null, mThumbQuality, mIsCardMultilineSubtitleEnabled, Helpers.mergeList(mMenuItemsOrdered),
+                mThumbQuality, mIsCardMultilineSubtitleEnabled, Helpers.mergeList(mMenuItemsOrdered),
                 mIsChannelsFilterEnabled, mIsChannelSearchBarEnabled, mIsPinnedChannelRowsEnabled, mCardPreviewType,
                 mIsUnlocalizedTitlesEnabled, mUiTweaks));
     }

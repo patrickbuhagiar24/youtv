@@ -9,6 +9,8 @@ public class SearchData {
     public static final int SPEECH_RECOGNIZER_INTENT = 1;
     public static final int SPEECH_RECOGNIZER_GOTEV = 2;
     private static final String SEARCH_DATA = "search_data";
+    private static final String DATA_VERSION = "v2";   // penanda layout slot padat
+    private static final int DATA_SLOTS = 10;
     @SuppressLint("StaticFieldLeak")
     private static SearchData sInstance;
     private final AppPrefs mAppPrefs;
@@ -130,6 +132,25 @@ public class SearchData {
 
         String[] split = Helpers.splitData(data);
 
+        if (split.length != DATA_SLOTS || !DATA_VERSION.equals(Helpers.parseStr(split, 0))) {
+            // Layout lama: masih memuat slot fitur yang sudah dihapus. Baca pakai posisi lama.
+            restoreLegacyState(split);
+            return;
+        }
+
+        mIsInstantVoiceSearchEnabled = Helpers.parseBoolean(split, 1, false);
+        mIsFocusOnResultsEnabled = Helpers.parseBoolean(split, 2, true);
+        mIsKeyboardAutoShowEnabled = Helpers.parseBoolean(split, 3, false);
+        mIsTempBackgroundModeEnabled = Helpers.parseBoolean(split, 4, false);
+        mSpeechRecognizerType = Helpers.parseInt(split, 5, SPEECH_RECOGNIZER_SYSTEM);
+        mIsSearchHistoryDisabled = Helpers.parseBoolean(split, 6, false);
+        mIsPopularSearchesDisabled = Helpers.parseBoolean(split, 7, false);
+        mIsKeyboardFixEnabled = Helpers.parseBoolean(split, 8, false);
+        mIsTypingCorrectionDisabled = Helpers.parseBoolean(split, 9, false);
+    }
+
+    /** Posisi slot dari build lama (sebelum layout dipadatkan). Nilainya pindah saat penyimpanan berikutnya. */
+    private void restoreLegacyState(String[] split) {
         // WARN: Don't enable Instant Voice Search
         // Serious bug on Nvidia Shield. Can't type anything with soft keyboard.
         // Other devices probably affected too.
@@ -147,9 +168,8 @@ public class SearchData {
 
     private void persistData() {
         mAppPrefs.setData(SEARCH_DATA,
-                Helpers.mergeData(mIsInstantVoiceSearchEnabled, null, mIsFocusOnResultsEnabled,
-                        mIsKeyboardAutoShowEnabled, mIsTempBackgroundModeEnabled, null, mSpeechRecognizerType,
-                        null, mIsSearchHistoryDisabled, mIsPopularSearchesDisabled,
-                        mIsKeyboardFixEnabled, mIsTypingCorrectionDisabled));
+                Helpers.mergeData(DATA_VERSION, mIsInstantVoiceSearchEnabled, mIsFocusOnResultsEnabled, mIsKeyboardAutoShowEnabled,
+                        mIsTempBackgroundModeEnabled, mSpeechRecognizerType, mIsSearchHistoryDisabled,
+                        mIsPopularSearchesDisabled, mIsKeyboardFixEnabled, mIsTypingCorrectionDisabled));
     }
 }

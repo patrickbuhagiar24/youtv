@@ -13,6 +13,8 @@ import java.util.Map;
 
 public class AccountsData implements AccountChangeListener {
     private static final String ACCOUNTS_DATA = "accounts_data";
+    private static final String DATA_VERSION = "v2";   // penanda layout slot padat
+    private static final int DATA_SLOTS = 3;
     @SuppressLint("StaticFieldLeak")
     private static AccountsData sInstance;
     private final Context mContext;
@@ -100,6 +102,25 @@ public class AccountsData implements AccountChangeListener {
 
         String[] split = Helpers.splitData(data);
 
+        if (split.length != DATA_SLOTS || !DATA_VERSION.equals(Helpers.parseStr(split, 0))) {
+            // Layout lama: masih memuat slot fitur yang sudah dihapus. Baca pakai posisi lama.
+            restoreLegacyState(split);
+            return;
+        }
+
+        mIsSelectAccountOnBootEnabled = Helpers.parseBoolean(split, 1, false);
+        String[] passwords = Helpers.parseArray(split, 2);
+
+        if (passwords != null) {
+            for (String passwordSpec : passwords) {
+                PasswordItem item = PasswordItem.fromString(passwordSpec);
+                mPasswords.put(item.accountName, item);
+            }
+        }
+    }
+
+    /** Posisi slot dari build lama (sebelum layout dipadatkan). Nilainya pindah saat penyimpanan berikutnya. */
+    private void restoreLegacyState(String[] split) {
         mIsSelectAccountOnBootEnabled = Helpers.parseBoolean(split, 0, false);
         // mIsAccountProtectedWithPassword
         // mAccountPassword
@@ -114,9 +135,7 @@ public class AccountsData implements AccountChangeListener {
     }
 
     private void persistState() {
-        mAppPrefs.setData(ACCOUNTS_DATA, Helpers.mergeData(
-                mIsSelectAccountOnBootEnabled, null, null, Helpers.mergeArray(mPasswords.values().toArray())
-        ));
+        mAppPrefs.setData(ACCOUNTS_DATA, Helpers.mergeData(DATA_VERSION, mIsSelectAccountOnBootEnabled, Helpers.mergeArray(mPasswords.values().toArray())));
     }
 
     private String getAccountName() {
