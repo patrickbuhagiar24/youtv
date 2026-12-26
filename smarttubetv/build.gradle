@@ -18,7 +18,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 // ONLY Amlogic p291: tanpa Google Services / Firebase Crashlytics.
-// Build ber-Firebase (ststable asli / APK resmi) crash saat startup di mesin ini - buang total.
+// Firebase builds (original ststable / official APK) crash on startup on this device - removed completely.
 
 android {
     // FIX: Default interface methods are only supported starting with Android N (--min-api 24)
@@ -35,7 +35,7 @@ android {
     defaultConfig {
         // values linked with applicationId: searchable.searchSuggestAuthority, searchable.searchSuggestIntentData, VideoContract.CONTENT_AUTHORITY
         applicationId "app.smarttube"
-        // ONLY Amlogic p291: Android 9 (API 28) - hapus dukungan Android lama di bawah 9
+        // ONLY Amlogic p291: Android 9 (API 28) - support for older Android versions is removed
         minSdkVersion 28 // ONLY Amlogic p291 (Android 9/API 28)
         targetSdkVersion 28 // ONLY Amlogic p291 (Android 9/API 28)
         versionCode 2492
@@ -50,14 +50,14 @@ android {
         // Trying to fix VerifyError/ClassNotFoundException
         multiDexKeepProguard file("multidex-keep.pro")
 
-        // ONLY Amlogic p291 (S905, Cortex-A53, 32-bit): hanya armeabi-v7a.
-        // Hapus arm64-v8a / x86 / x86_64 (mesin lain).
+        // ONLY Amlogic p291 (S905, Cortex-A53, 32-bit): armeabi-v7a only.
+        // arm64-v8a / x86 / x86_64 (other devices) are removed.
         ndk {
             abiFilters 'armeabi-v7a'
         }
     }
 
-    // ONLY Amlogic p291: splits dimatikan - hanya 1 APK armeabi-v7a, tanpa APK universal / APK arsitektur lain.
+    // ONLY Amlogic p291: splits are disabled - a single armeabi-v7a APK, no universal or per-ABI APKs.
     splits {
         abi {
             enable false
@@ -142,13 +142,13 @@ android {
     flavorDimensions "default"
 
     // NOTE: The main goal of prefixing a flavor is to group flavors' folders together
-    // ONLY Amlogic p291: hanya flavor ststable (org.smarttube.stable), TANPA Firebase/Google
-    // services (penyebab crash saat startup). Hapus stbeta dan stfdroid.
+    // ONLY Amlogic p291: ststable flavor only (org.smarttube.stable), WITHOUT Firebase/Google
+    // services (they crash on startup). stbeta and stfdroid are removed.
     productFlavors {
         ststable {
             applicationId "org.smarttube.stable"
             targetSdkVersion 28 // ONLY Amlogic p291 (Android 9/API 28)
-            // ONLY Amlogic p291: hanya armeabi-v7a
+            // ONLY Amlogic p291: armeabi-v7a only
             ndk {
                 abiFilters 'armeabi-v7a'
             }
@@ -212,7 +212,7 @@ dependencies {
     implementation 'io.reactivex.rxjava2:rxandroid:' + rxAndroidVersion
     implementation 'io.reactivex.rxjava2:rxjava:' + rxJavaVersion
 
-    // ONLY Amlogic p291: tanpa Firebase Crashlytics (build ber-Firebase crash saat startup di mesin ini)
+    // ONLY Amlogic p291: no Firebase Crashlytics (Firebase builds crash on startup on this device)
 
     // debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.14'
 

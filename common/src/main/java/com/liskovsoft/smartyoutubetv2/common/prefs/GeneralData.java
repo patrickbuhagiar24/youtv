@@ -15,7 +15,7 @@ import java.util.Map;
 public class GeneralData implements ProfileChangeListener {
     public static final int SCREENSAVER_TIMEOUT_NEVER = 0;
     private static final String GENERAL_DATA = "general_data";
-    private static final String DATA_VERSION = "v2";   // penanda layout slot padat
+    private static final String DATA_VERSION = "v2";   // compact slot layout marker
     public static final int EXIT_NONE = 0;
     public static final int EXIT_DOUBLE_BACK = 1;
     public static final int EXIT_SINGLE_BACK = 2;
@@ -480,7 +480,7 @@ public class GeneralData implements ProfileChangeListener {
         String[] split = Helpers.splitData(data);
 
         if (split == null || !DATA_VERSION.equals(Helpers.parseStr(split, 0))) {
-            // Data lama (layout slot lama) atau belum ada data: baca pakai posisi lama.
+            // Old data (legacy slot layout) or no data at all: read using the old positions.
             restoreLegacyState(split);
             return;
         }
@@ -528,7 +528,7 @@ public class GeneralData implements ProfileChangeListener {
         mIsRemapSToSpeedToggleEnabled = Helpers.parseBoolean(split, 41, true);
     }
 
-    /** Posisi slot dari build lama (sebelum layout dipadatkan). Nilainya pindah saat penyimpanan berikutnya. */
+    /** Slot positions of older builds (before the layout was compacted). Values move over on the next save. */
     private synchronized void restoreLegacyState(String[] split) {
         //mBootSectionId = Helpers.parseInt(split, 1, MediaGroup.TYPE_HOME);
         //mIsSettingsSectionEnabled = Helpers.parseBoolean(split, 2, true);

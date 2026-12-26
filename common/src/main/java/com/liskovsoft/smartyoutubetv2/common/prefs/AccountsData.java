@@ -13,7 +13,7 @@ import java.util.Map;
 
 public class AccountsData implements AccountChangeListener {
     private static final String ACCOUNTS_DATA = "accounts_data";
-    private static final String DATA_VERSION = "v2";   // penanda layout slot padat
+    private static final String DATA_VERSION = "v2";   // compact slot layout marker
     @SuppressLint("StaticFieldLeak")
     private static AccountsData sInstance;
     private final Context mContext;
@@ -102,7 +102,7 @@ public class AccountsData implements AccountChangeListener {
         String[] split = Helpers.splitData(data);
 
         if (split == null || !DATA_VERSION.equals(Helpers.parseStr(split, 0))) {
-            // Data lama (layout slot lama) atau belum ada data: baca pakai posisi lama.
+            // Old data (legacy slot layout) or no data at all: read using the old positions.
             restoreLegacyState(split);
             return;
         }
@@ -118,7 +118,7 @@ public class AccountsData implements AccountChangeListener {
         }
     }
 
-    /** Posisi slot dari build lama (sebelum layout dipadatkan). Nilainya pindah saat penyimpanan berikutnya. */
+    /** Slot positions of older builds (before the layout was compacted). Values move over on the next save. */
     private void restoreLegacyState(String[] split) {
         mIsSelectAccountOnBootEnabled = Helpers.parseBoolean(split, 0, false);
         // mIsAccountProtectedWithPassword

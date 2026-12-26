@@ -19,7 +19,7 @@ import java.util.List;
 
 public class MainUIData extends DataChangeBase implements ProfileChangeListener {
     private static final String MAIN_UI_DATA = "main_ui_data2";
-    private static final String DATA_VERSION = "v2";   // penanda layout slot padat
+    private static final String DATA_VERSION = "v2";   // compact slot layout marker
     public static final int CARD_PREVIEW_DISABLED = 0;
     public static final int CARD_PREVIEW_MUTED = 1;
     public static final int CARD_PREVIEW_FULL = 2;
@@ -427,7 +427,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         String[] split = Helpers.splitData(data);
 
         if (split == null || !DATA_VERSION.equals(Helpers.parseStr(split, 0))) {
-            // Data lama (layout slot lama) atau belum ada data: baca pakai posisi lama.
+            // Old data (legacy slot layout) or no data at all: read using the old positions.
             restoreLegacyState(split);
             return;
         }
@@ -485,7 +485,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         updateDefaultValues();
     }
 
-    /** Posisi slot dari build lama (sebelum layout dipadatkan). Nilainya pindah saat penyimpanan berikutnya. */
+    /** Slot positions of older builds (before the layout was compacted). Values move over on the next save. */
     private void restoreLegacyState(String[] split) {
         //mIsCardAnimatedPreviewsEnabled = Helpers.parseBoolean(split, 0, true);
         mVideoGridScale = Helpers.parseFloat(split, 1, 1.0f); // 4 cards in a row

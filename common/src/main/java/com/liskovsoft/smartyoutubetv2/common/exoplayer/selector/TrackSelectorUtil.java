@@ -37,7 +37,7 @@ public class TrackSelectorUtil {
         mResolutionMap.put(1920, 1080);
         mResolutionMap.put(2048, 1440); // Tom Zanetti - Didn't Know
         mResolutionMap.put(2560, 1440);
-        mResolutionMap.put(3120, 2160); // Мастерская Синдиката - Мы собрали суперкар КУВАЛДОЙ!
+        mResolutionMap.put(3120, 2160); // e.g. an unusual 3120x2160 upload
         mResolutionMap.put(3840, 2160);
         mResolutionMap.put(7680, 4320);
     }
@@ -314,7 +314,7 @@ public class TrackSelectorUtil {
         int originHeight = height;
 
         // Non-regular examples
-        // Мастерская Синдиката - Мы собрали суперкар КУВАЛДОЙ! - 2560x1182
+        // e.g. an unusual 2560x1182 upload
         // [AMATORY] ALL STARS: LIVE IN MOSCOW 2021 - 2560x1088
         // Dream Theater - Night Terror (Official Video) - 2560x1066
 

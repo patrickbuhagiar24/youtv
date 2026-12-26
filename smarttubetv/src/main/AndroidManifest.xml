@@ -3,9 +3,9 @@
           xmlns:tools="http://schemas.android.com/tools"
           package="com.liskovsoft.smartyoutubetv2.tv">
 
-    <!-- ONLY Amlogic p291 (Android 9/API 28, armeabi-v7a): aplikasi ini hanya untuk mesin tersebut.
-         Build dibatasi ke armeabi-v7a + minSdk 28 + flavor ststable saja, tanpa Firebase
-         (penyebab crash) - lihat build.gradle. -->
+    <!-- ONLY Amlogic p291 (Android 9/API 28, armeabi-v7a): this app targets that device only.
+         The build is limited to armeabi-v7a + minSdk 28 + the ststable flavor, without Firebase
+         (which causes a crash) - see build.gradle. -->
 
     <!-- Shield on Android 11 speech recognizer not working fix? -->
     <!-- https://stackoverflow.com/questions/64319117/speechrecognizer-not-available-when-targeting-android-11 -->
