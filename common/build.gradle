@@ -15,7 +15,7 @@ android {
 
     defaultConfig {
         minSdkVersion 28 // ONLY Amlogic p291 (Android 9/API 28)
-        targetSdkVersion project.properties.targetSdkVersion
+        targetSdkVersion 28 // ONLY Amlogic p291 (Android 9/API 28)
         versionCode 10
         versionName "1.0"
 

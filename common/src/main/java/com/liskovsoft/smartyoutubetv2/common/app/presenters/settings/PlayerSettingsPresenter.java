@@ -536,17 +536,6 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 option -> mPlayerTweaksData.setAudioSyncFixEnabled(option.isSelected()),
                 mPlayerTweaksData.isAudioSyncFixEnabled()));
 
-        options.add(UiOptionItem.from(getContext().getString(R.string.ambilight_ratio_fix),
-                getContext().getString(R.string.ambilight_ratio_fix_desc),
-                option -> {
-                    mPlayerTweaksData.setTextureViewEnabled(option.isSelected());
-                    if (option.isSelected()) {
-                        // Tunneled playback works only with SurfaceView
-                        mPlayerTweaksData.setTunneledPlaybackEnabled(false);
-                    }
-                },
-                mPlayerTweaksData.isTextureViewEnabled()));
-
         options.add(UiOptionItem.from(getContext().getString(R.string.unlock_high_bitrate_formats) + " " + TrackSelectorUtil.HIGH_BITRATE_MARK,
                 option -> mPlayerTweaksData.setHighBitrateFormatsEnabled(option.isSelected()),
                 mPlayerTweaksData.isHighBitrateFormatsEnabled()));
@@ -624,16 +613,6 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 getContext().getString(R.string.force_sw_codec_desc),
                 option -> mPlayerTweaksData.setSWDecoderForced(option.isSelected()),
                 mPlayerTweaksData.isSWDecoderForced()));
-
-        options.add(UiOptionItem.from(getContext().getString(R.string.sony_frame_drop_fix),
-                getContext().getString(R.string.sony_frame_drop_fix_desc),
-                option -> mPlayerTweaksData.setSonyFrameDropFixEnabled(option.isSelected()),
-                mPlayerTweaksData.isSonyFrameDropFixEnabled()));
-
-        options.add(UiOptionItem.from(getContext().getString(R.string.amazon_frame_drop_fix),
-                getContext().getString(R.string.amazon_frame_drop_fix_desc),
-                option -> mPlayerTweaksData.setAmazonFrameDropFixEnabled(option.isSelected()),
-                mPlayerTweaksData.isAmazonFrameDropFixEnabled()));
 
         options.add(UiOptionItem.from(getContext().getString(R.string.keep_finished_activities),
                 option -> mPlayerTweaksData.setKeepFinishedActivityEnabled(option.isSelected()),

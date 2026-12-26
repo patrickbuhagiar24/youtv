@@ -23,7 +23,7 @@ public class BackgroundPlaybackService extends Service {
     public void onCreate() {
         super.onCreate();
 
-        if (Build.VERSION.SDK_INT >= 26) {
+        {
             String CHANNEL_ID = "my_channel_01";
             NotificationChannel channel = new NotificationChannel(CHANNEL_ID,
                     "Channel human readable title",
@@ -55,7 +55,7 @@ public class BackgroundPlaybackService extends Service {
     }
 
     public static void start(Context context) {
-        if (Build.VERSION.SDK_INT >= 26) {
+        {
             // Fake service to prevent the app from destroying
             Intent serviceIntent = new Intent(context, BackgroundPlaybackService.class);
             context.startForegroundService(serviceIntent);
@@ -63,7 +63,7 @@ public class BackgroundPlaybackService extends Service {
     }
 
     public static void stop(Context context) {
-        if (Build.VERSION.SDK_INT >= 26) {
+        {
             // Fake service to prevent the app from destroying
             Intent serviceIntent = new Intent(context, BackgroundPlaybackService.class);
             context.stopService(serviceIntent);

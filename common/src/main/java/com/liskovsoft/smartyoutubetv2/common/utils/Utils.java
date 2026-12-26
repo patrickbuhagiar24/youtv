@@ -436,20 +436,13 @@ public class Utils {
     public static void turnScreenOn(Context context) {
         if (context instanceof Activity) {
             Activity activity = (Activity) context;
-            if (Build.VERSION.SDK_INT >= 27) {
+            {
                 activity.setShowWhenLocked(true);
                 activity.setTurnScreenOn(true);
                 KeyguardManager keyguardManager = (KeyguardManager) context.getSystemService(Context.KEYGUARD_SERVICE);
                 if (keyguardManager != null) {
                     keyguardManager.requestDismissKeyguard(activity, null);
                 }
-            } else {
-                Window window = activity.getWindow();
-                window.addFlags(
-                        WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED |
-                        WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON |
-                        WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD
-                );
             }
         }
     }
@@ -536,9 +529,7 @@ public class Utils {
      * NOTE: Android 5.1: Italic cause crashes with Arabic fonts
      */
     public static CharSequence italic(CharSequence string) {
-        if (Build.VERSION.SDK_INT <= 22) {
-            return string;
-        }
+        
 
         SpannableString spannable = new SpannableString(string);
         spannable.setSpan(new StyleSpan(Typeface.ITALIC), 0, spannable.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -633,7 +624,7 @@ public class Utils {
 
         int flags = PendingIntent.FLAG_UPDATE_CURRENT;
 
-        if (Build.VERSION.SDK_INT >= 23) {
+        {
             // IllegalArgumentException fix: Targeting S+ (version 31 and above) requires that one of FLAG_IMMUTABLE...
             flags |= PendingIntent.FLAG_IMMUTABLE;
         }
@@ -642,7 +633,7 @@ public class Utils {
         PendingIntent contentIntent = PendingIntent.getActivity(context, 0, targetIntent, flags);
         builder.setContentIntent(contentIntent);
 
-        if (VERSION.SDK_INT >= 26) {
+        {
             String channelId = context.getPackageName();
             NotificationChannel channel = new NotificationChannel(
                     channelId,
@@ -668,10 +659,8 @@ public class Utils {
         Intent serviceIntent = new Intent(context, serviceCls);
 
         // https://stackoverflow.com/questions/46445265/android-8-0-java-lang-illegalstateexception-not-allowed-to-start-service-inten
-        if (VERSION.SDK_INT >= 26) {
+        {
             context.startForegroundService(serviceIntent);
-        } else {
-            context.startService(serviceIntent);
         }
     }
 
@@ -710,7 +699,7 @@ public class Utils {
      * java.lang.SecurityException: Injecting input events requires the caller (or the source of the instrumentation, if any) to have the INJECT_EVENTS permission.
      */
     public static void sendKey(int key) {
-        if (VERSION.SDK_INT < 33) {
+        {
             try {
                 Instrumentation instrumentation = new Instrumentation();
                 instrumentation.sendKeyDownUpSync(key);
@@ -726,7 +715,7 @@ public class Utils {
      * java.lang.SecurityException: Injecting input events requires the caller (or the source of the instrumentation, if any) to have the INJECT_EVENTS permission.
      */
     public static void sendKey(KeyEvent keyEvent) {
-        if (VERSION.SDK_INT < 33) {
+        {
             try {
                 Instrumentation instrumentation = new Instrumentation();
                 instrumentation.sendKeySync(keyEvent);
@@ -834,9 +823,7 @@ public class Utils {
 
         PowerManager pm = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
         
-        if (Build.VERSION.SDK_INT < 20) {
-            return !pm.isScreenOn();
-        } else {
+        {
             return !pm.isInteractive();
         }
     }
@@ -995,7 +982,7 @@ public class Utils {
         Intent mStartActivity = new Intent(context, rootActivity);
         int mPendingIntentId = 123456;
         int flags = PendingIntent.FLAG_CANCEL_CURRENT;
-        if (Build.VERSION.SDK_INT >= 23) {
+        {
             // IllegalArgumentException fix: Targeting S+ (version 31 and above) requires that one of FLAG_IMMUTABLE...
             flags |= PendingIntent.FLAG_IMMUTABLE;
         }

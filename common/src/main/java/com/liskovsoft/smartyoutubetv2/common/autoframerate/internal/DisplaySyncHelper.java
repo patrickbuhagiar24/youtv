@@ -280,7 +280,7 @@ public class DisplaySyncHelper implements UhdHelperListener {
         if (mModeLength == -1) {
             Mode[] supportedModes = null;
 
-            if (VERSION.SDK_INT >= 21) {
+            {
                 supportedModes = getUhdHelper().getSupportedModes();
             }
 
@@ -296,20 +296,6 @@ public class DisplaySyncHelper implements UhdHelperListener {
      */
     public static boolean supportsDisplayModeChange() {
         boolean supportedDevice = true;
-
-        //We fail for following conditions
-        if(VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
-            supportedDevice = false;
-        } else {
-            switch (VERSION.SDK_INT) {
-                case Build.VERSION_CODES.LOLLIPOP:
-                case Build.VERSION_CODES.LOLLIPOP_MR1:
-                    if (!isAmazonFireTVDevice()) {
-                        supportedDevice = false;
-                    }
-                    break;
-            }
-        }
 
         if (!supportedDevice) {
             Log.i(TAG, "Device doesn't support display mode change");

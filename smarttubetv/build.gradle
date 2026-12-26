@@ -36,8 +36,8 @@ android {
         // values linked with applicationId: searchable.searchSuggestAuthority, searchable.searchSuggestIntentData, VideoContract.CONTENT_AUTHORITY
         applicationId "app.smarttube"
         // ONLY Amlogic p291: Android 9 (API 28) - hapus dukungan Android lama di bawah 9
-        minSdkVersion 28
-        targetSdkVersion project.properties.targetSdkVersion
+        minSdkVersion 28 // ONLY Amlogic p291 (Android 9/API 28)
+        targetSdkVersion 28 // ONLY Amlogic p291 (Android 9/API 28)
         versionCode 2492
         versionName "33.02"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -147,7 +147,7 @@ android {
     productFlavors {
         ststable {
             applicationId "org.smarttube.stable"
-            targetSdkVersion project.properties.compileSdkVersion
+            targetSdkVersion 28 // ONLY Amlogic p291 (Android 9/API 28)
             // ONLY Amlogic p291: hanya armeabi-v7a
             ndk {
                 abiFilters 'armeabi-v7a'
@@ -217,9 +217,6 @@ dependencies {
     // debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.14'
 
     implementation 'net.gotev:speech:' + gotevSpeechVersion
-
-    // ByeByeDPI fix
-    implementation 'org.conscrypt:conscrypt-android:' + conscryptVersion
 
     implementation 'androidx.work:work-runtime:' + workVersion
 }

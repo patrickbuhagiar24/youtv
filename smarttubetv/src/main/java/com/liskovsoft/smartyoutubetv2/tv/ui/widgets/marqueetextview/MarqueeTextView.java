@@ -50,17 +50,7 @@ public class MarqueeTextView extends TextView implements View.OnLayoutChangeList
     }
 
     private String getSpeedFieldName() {
-        String result;
-
-        if (VERSION.SDK_INT > 27) {
-            result = "mPixelsPerMs";
-        } else if (VERSION.SDK_INT > 21) {
-            result = "mPixelsPerSecond";
-        } else {
-            result = "mScrollUnit";
-        }
-
-        return result;
+        return "mPixelsPerMs";
     }
 
     @Override

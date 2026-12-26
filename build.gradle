@@ -68,3 +68,16 @@ allprojects {
         // }
     }
 }
+
+// This fork is built for one machine only: Amlogic p291 / Android 9 (API 28).
+// targetSdk 28 is intentional, so the Play Store policy lint checks must not fail the build.
+subprojects { subproject ->
+    subproject.afterEvaluate {
+        if (subproject.plugins.hasPlugin('com.android.application') || subproject.plugins.hasPlugin('com.android.library')) {
+            subproject.android.lintOptions {
+                disable 'ExpiredTargetSdkVersion'
+                disable 'OldTargetApi'
+            }
+        }
+    }
+}

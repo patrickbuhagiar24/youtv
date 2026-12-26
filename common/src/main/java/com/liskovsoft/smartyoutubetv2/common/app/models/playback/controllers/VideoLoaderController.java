@@ -420,10 +420,7 @@ public class VideoLoaderController extends BasePlayerController {
                 loadNext();
                 break;
             case PlayerConstants.PLAYBACK_MODE_ONE:
-                if (VERSION.SDK_INT <= 19) {
-                    // Fix frozen image on Android 4
-                    restartEngine();
-                } else {
+                {
                     getPlayer().setPositionMs(0);
                 }
                 break;

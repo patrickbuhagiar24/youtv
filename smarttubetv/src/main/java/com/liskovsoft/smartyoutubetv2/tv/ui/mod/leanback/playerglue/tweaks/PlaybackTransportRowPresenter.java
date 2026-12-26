@@ -524,8 +524,7 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
                             if (keyEvent.getAction() == KeyEvent.ACTION_UP) {
                                 // SeekBar does not support cancel in accessibility mode, so always
                                 // "confirm" if accessibility is on.
-                                stopSeek(Build.VERSION.SDK_INT >= 21
-                                        ? !mProgressBar.isAccessibilityFocused() : true);
+                                stopSeek(!mProgressBar.isAccessibilityFocused());
                             }
                             return true;
                     }
@@ -1003,8 +1002,7 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         ViewHolder vh = (ViewHolder) rowViewHolder;
         if (vh.view.hasFocus()) {
             // Reset position in mode 'Seek with confirmation (play while seeking)'
-            vh.stopSeek(Build.VERSION.SDK_INT >= 21
-                    ? !vh.mProgressBar.isAccessibilityFocused() : true);
+            vh.stopSeek(!vh.mProgressBar.isAccessibilityFocused());
 
             // player controls hidden
             vh.setControlsMode(ViewHolder.CONTROLS_MODE_FULL);
