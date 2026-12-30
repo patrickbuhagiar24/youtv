@@ -24,16 +24,19 @@
     android:focusable="true"
     android:descendantFocusability="blocksDescendants"
     android:orientation="horizontal"
+    android:clipChildren="false"
+    android:clipToPadding="false"
     android:paddingStart="@dimen/lb_preference_item_padding_start"
     android:paddingEnd="@dimen/lb_preference_item_padding_end" >
 
-    <!-- MOD: use negative align because a radio is image drawable -->
-    <!-- Added: android:layout_marginStart="-6dp" -->
+    <!-- MOD: no negative start margin. A radio is an image drawable, so a negative
+         margin pushed the circle outside the row padding and clipped it on the left edge. -->
     <RadioButton
         android:id="@+id/button"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
-        android:layout_marginStart="-6dp"
+        android:clipToPadding="false"
+        android:clipChildren="false"
         android:focusable="false"
         android:clickable="false"
         android:layout_marginEnd="@dimen/lb_preference_item_icon_margin_end"

@@ -12,7 +12,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      HAS_SIGNING_KEY: ${{ secrets.SIGNING_KEY != '' }}
+      HAS_SIGNING_KEY: ${{ secrets.BASE64_PKCS12_KEYSTORE != '' }}
       HAS_VT_KEY: ${{ secrets.VIRUS_TOTAL_API_KEY != '' }}
 
     steps:
@@ -38,14 +38,24 @@ jobs:
           echo "VERSION_NAME=$(grep "versionName" smarttubetv/build.gradle | head -n 1 | awk -F'"' '{print $2}')" >> $GITHUB_OUTPUT
           echo "VERSION_CODE=$(grep "versionCode" smarttubetv/build.gradle | head -n 1 | awk '{print $2}')" >> $GITHUB_OUTPUT
 
+      # Signing HANYA dari repository secrets: BASE64_PKCS12_KEYSTORE, PASSWORD_KEYSTORE, ALIAS_KEYSTORE
       - name: Configure Build Signing
         if: ${{ env.HAS_SIGNING_KEY == 'true' }}
+        env:
+          KEYSTORE_B64: ${{ secrets.BASE64_PKCS12_KEYSTORE }}
+          KEYSTORE_PASSWORD: ${{ secrets.PASSWORD_KEYSTORE }}
+          KEYSTORE_ALIAS: ${{ secrets.ALIAS_KEYSTORE }}
         run: |
-          echo "storePassword=${{ secrets.KEY_STORE_PASSWORD }}" > keystore.properties
-          echo "keyAlias=${{ secrets.ALIAS }}" >> keystore.properties
-          echo "keyPassword=${{ secrets.KEY_PASSWORD }}" >> keystore.properties
-          echo "storeFile=${{ github.workspace }}/key.jks" >> keystore.properties
-          echo "${{ secrets.SIGNING_KEY }}" | base64 --decode > ${{ github.workspace }}/key.jks
+          set -euo pipefail
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$GITHUB_WORKSPACE/signing.p12"
+          {
+            echo "storeFile=$GITHUB_WORKSPACE/signing.p12"
+            echo "storeType=PKCS12"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=$KEYSTORE_ALIAS"
+            echo "keyPassword=$KEYSTORE_PASSWORD"
+          } > keystore.properties
+          echo "keystore alias: $KEYSTORE_ALIAS"
     
       - name: Grant Gradle permissions
         run: chmod +x gradlew
@@ -119,6 +129,18 @@ jobs:
             echo "| $filename | [![$filename]($badge_url)]($vt_link) | [View Report]($vt_link) |" >> $GITHUB_STEP_SUMMARY
           done
 
+      # Pastikan APK benar-benar ditandatangani key dari secrets (jangan pernah publish APK unsigned)
+      - name: Verify APK Signature
+        if: ${{ env.HAS_SIGNING_KEY == 'true' }}
+        run: |
+          set -euo pipefail
+          apk=$(ls ./smarttubetv/build/outputs/apk/ststable/release/*.apk | head -n 1)
+          echo "APK: $apk"
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
+          "$APKSIGNER" verify --print-certs "$apk" | tee /tmp/certs.txt
+          echo "### APK signer (SHA-256)" >> $GITHUB_STEP_SUMMARY
+          grep -i "certificate SHA-256" /tmp/certs.txt >> $GITHUB_STEP_SUMMARY
+
       # ONLY Amlogic p291: satu APK armeabi-v7a saja (flavor ststable tanpa Firebase, splits dimatikan)
       - name: Upload ARMv7 APK
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -129,7 +151,7 @@ jobs:
 
       # Sumber update untuk aplikasi pembaru: rilis GitHub "nightly" berisi APK + update.json
       - name: Publish Update Release
-        if: github.ref == 'refs/heads/master'
+        if: github.ref == 'refs/heads/master' && env.HAS_SIGNING_KEY == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION_NAME: ${{ steps.get_version.outputs.VERSION_NAME }}
