@@ -129,6 +129,19 @@ jobs:
             echo "| $filename | [![$filename]($badge_url)]($vt_link) | [View Report]($vt_link) |" >> $GITHUB_STEP_SUMMARY
           done
 
+      # Guard regresi: label launcher wajib 'Youtv' (flavor/resource lain pernah menimpanya jadi SmartTube)
+      - name: Verify APK Label
+        run: |
+          set -euo pipefail
+          apk=$(ls ./smarttubetv/build/outputs/apk/ststable/release/*.apk | head -n 1)
+          AAPT2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -n 1)
+          label=$("$AAPT2" dump badging "$apk" | sed -n "s/^application-label:'\(.*\)'$/\1/p" | head -n 1)
+          echo "Launcher label: '$label'"
+          SUMMARY="${GITHUB_STEP_SUMMARY:-/dev/null}"
+          echo "### APK launcher label" >> "$SUMMARY"
+          echo "\`$label\`" >> "$SUMMARY"
+          [ "$label" = "Youtv" ] || { echo "::error::Label APK '$label', seharusnya 'Youtv'"; exit 1; }
+
       # Pastikan APK benar-benar ditandatangani key dari secrets (jangan pernah publish APK unsigned)
       - name: Verify APK Signature
         if: ${{ env.HAS_SIGNING_KEY == 'true' }}
