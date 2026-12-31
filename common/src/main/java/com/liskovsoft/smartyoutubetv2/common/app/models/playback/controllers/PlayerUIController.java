@@ -1146,7 +1146,7 @@ public class PlayerUIController extends BasePlayerController {
                 });
         settingsPresenter.appendRadioCategory(dimmingCategory.title, dimmingCategory.options);
         settingsPresenter.appendRadioCategory(category.title, category.options);
-        settingsPresenter.showDialog(getContext().getString(R.string.screen_dimming));
+        settingsPresenter.showDialog(getContext().getString(R.string.action_screen_off));
     }
 
     private void showSoundOffDialog() {

@@ -22,8 +22,6 @@ import java.lang.ref.WeakReference;
 
 public class ScreensaverManager {
     private static final String TAG = ScreensaverManager.class.getSimpleName();
-    private static final int MODE_SCREENSAVER = 0;
-    private static final int MODE_SCREEN_OFF = 1;
     private static final WeakHashSet<ScreensaverManager> sInstances = new WeakHashSet<>();
     private static boolean sLockInstance;
     private final WeakReference<Activity> mActivity;
@@ -31,7 +29,7 @@ public class ScreensaverManager {
     private final Runnable mDimScreen = this::dimScreen;
     private final Runnable mUndimScreen = this::undimScreen;
     private final Runnable mUnlockInstance = () -> sLockInstance = false;
-    private int mMode = MODE_SCREENSAVER;
+    private boolean mIsScreenOffMode;
     private boolean mIsScreenOff;
     private boolean mIsBlocked;
     // Distinct from mIsBlocked: lifecycle suspension stops all screensaver management while
@@ -89,7 +87,7 @@ public class ScreensaverManager {
     public void enableChecked() {
         // Fix dialog dimming when using the play button on the remote controller.
         // NOTE: only the last activity will show dimming and in our case the last one is PlaybackActivity
-        if (mMode == MODE_SCREEN_OFF || getAppDialogPresenter().isDialogShown()) {
+        if (mIsScreenOffMode || getAppDialogPresenter().isDialogShown()) {
             return;
         }
 
@@ -100,7 +98,7 @@ public class ScreensaverManager {
      * Screen off check
      */
     public void disableChecked() {
-        if (mMode == MODE_SCREEN_OFF) {
+        if (mIsScreenOffMode) {
             return;
         }
 
@@ -137,7 +135,7 @@ public class ScreensaverManager {
         }
 
         Log.d(TAG, "Disable screensaver");
-        mMode = MODE_SCREENSAVER;
+        mIsScreenOffMode = false;
         Utils.removeCallbacks(mDimScreen);
         Utils.postDelayed(mUndimScreen, 0);
     }
@@ -150,7 +148,7 @@ public class ScreensaverManager {
 
         // NOTE: disable will create infinite loop
         //disable();
-        mMode = MODE_SCREEN_OFF;
+        mIsScreenOffMode = true;
         Utils.removeCallbacks(mUndimScreen);
         Utils.postDelayed(mDimScreen, 0);
     }
@@ -215,17 +213,21 @@ public class ScreensaverManager {
         Utils.removeCallbacks(mTimeoutHandler);
     }
 
+    /**
+     * Idle screen dimming was removed: releasing the wake lock makes the TV's own screen timeout
+     * take over. Only the player's screen off feature draws the overlay.
+     */
     private void dimScreen() {
-        showHide(true);
+        showHideScreensaver(true);
+
+        if (mIsScreenOffMode) {
+            showHideDimming(true);
+        }
     }
 
     private void undimScreen() {
-        showHide(false);
-    }
-
-    private void showHide(boolean show) {
-        showHideScreensaver(show);
-        showHideDimming(show);
+        showHideScreensaver(false);
+        showHideDimming(false);
     }
 
     private void showHideDimming(boolean show) {
@@ -238,28 +240,17 @@ public class ScreensaverManager {
 
         if (!show) {
             enableTimeout();
-        }
-
-        // Disable dimming on certain circumstances
-        if (show && mMode == MODE_SCREENSAVER &&
-                (       isPlaying() ||
-                        isSigning() ||
-                        getGeneralData().getScreensaverTimeoutMs() == GeneralData.SCREENSAVER_TIMEOUT_NEVER
-                )
-        ) {
+            dimContainer.setVisibility(View.GONE);
+            mIsScreenOff = false;
+            notifyRegistry();
             return;
         }
 
-        int screenOffColor = Utils.getColor(activity, R.color.black, getTweaksData().getScreenOffDimmingPercents());
-        //int screenOffColorResId = getPlayerTweaksData().getScreenOffDimmingPercents() == 50 ? DIM_50 : DIM_100;
-        int screensaverColor = Utils.getColor(activity, R.color.black, getGeneralData().getScreensaverDimmingPercents());
-        //int screensaverColorResId = getGeneralData().getScreensaverMode() == GeneralData.SCREENSAVER_MODE_NORMAL ? DIM_50 : DIM_100;
+        // The overlay now only serves the player's screen off feature
+        dimContainer.setBackgroundColor(Utils.getColor(activity, R.color.black, getTweaksData().getScreenOffDimmingPercents()));
+        dimContainer.setVisibility(View.VISIBLE);
 
-        dimContainer.setBackgroundColor(mMode == MODE_SCREENSAVER ? screensaverColor : screenOffColor);
-        //dimContainer.setBackgroundResource(mMode == MODE_SCREENSAVER ? screensaverColorResId : screenOffColorResId);
-        dimContainer.setVisibility(show ? View.VISIBLE : View.GONE);
-
-        mIsScreenOff = mMode == MODE_SCREEN_OFF && getTweaksData().getScreenOffDimmingPercents() == 100 && show;
+        mIsScreenOff = getTweaksData().getScreenOffDimmingPercents() == 100;
 
         if (mIsScreenOff) {
             hidePlayerOverlay();
@@ -282,7 +273,7 @@ public class ScreensaverManager {
 
         // Disable screensaver on certain circumstances
         // Fix screen off before the video started
-        if (show && (isPlaying() || isSigning() || getGeneralData().isScreensaverDisabled() || (mMode == MODE_SCREEN_OFF && getPosition() == 0))) {
+        if (show && (isPlaying() || isSigning() || getGeneralData().isScreensaverDisabled() || (mIsScreenOffMode && getPosition() == 0))) {
             Helpers.disableScreensaver(activity);
             return;
         }

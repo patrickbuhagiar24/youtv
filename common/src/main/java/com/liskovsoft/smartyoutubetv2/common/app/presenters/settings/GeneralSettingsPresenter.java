@@ -1,10 +1,8 @@
 package com.liskovsoft.smartyoutubetv2.common.app.presenters.settings;
 
-import android.annotation.SuppressLint;
 import android.content.Context;
 
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
-import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
 import com.liskovsoft.smartyoutubetv2.common.R;
@@ -78,7 +76,6 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
         appendHideContent(settingsPresenter);
         appendAppExitCategory(settingsPresenter);
         appendBackgroundPlaybackCategory(settingsPresenter);
-        appendScreenDimmingCategory(settingsPresenter);
         appendKeyRemappingCategory(settingsPresenter);
         appendNetworkCategory(settingsPresenter);
         appendHistoryCategory(settingsPresenter);
@@ -457,67 +454,6 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
         settingsPresenter.appendCheckedCategory(getContext().getString(R.string.key_remapping), options);
     }
 
-    private void appendScreenDimmingCategory(AppDialogPresenter settingsPresenter) {
-        settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.screen_dimming), optionItem -> {
-            AppDialogPresenter presenter = AppDialogPresenter.instance(getContext());
-            appendScreenDimmingAmountCategory(presenter);
-            appendScreenDimmingTimeoutCategory(presenter);
-            presenter.showDialog(getContext().getString(R.string.screen_dimming));
-        }));
-    }
-
-    private void appendScreenDimmingAmountCategory(AppDialogPresenter settingsPresenter) {
-        List<OptionItem> options = new ArrayList<>();
-
-        int activeMode = mGeneralData.getScreensaverDimmingPercents();
-
-        for (int dimPercents : Helpers.range(10, 80, 10)) {
-            options.add(UiOptionItem.from(
-                    dimPercents + "%",
-                    option -> mGeneralData.setScreensaverDimmingPercents(dimPercents),
-                    activeMode == dimPercents));
-        }
-
-        for (int dimPercents : Helpers.range(85, 100, 5)) {
-            options.add(UiOptionItem.from(
-                    dimPercents + "%",
-                    option -> mGeneralData.setScreensaverDimmingPercents(dimPercents),
-                    activeMode == dimPercents));
-        }
-
-        settingsPresenter.appendRadioCategory(getContext().getString(R.string.screen_dimming_amount), options);
-    }
-
-    @SuppressLint("StringFormatMatches")
-    private void appendScreenDimmingTimeoutCategory(AppDialogPresenter settingsPresenter) {
-        List<OptionItem> options = new ArrayList<>();
-
-        int screensaverTimeoutMs = mGeneralData.getScreensaverTimeoutMs();
-
-        options.add(UiOptionItem.from(
-                getContext().getString(R.string.option_never),
-                option -> mGeneralData.setScreensaverTimeoutMs(GeneralData.SCREENSAVER_TIMEOUT_NEVER),
-                screensaverTimeoutMs == GeneralData.SCREENSAVER_TIMEOUT_NEVER));
-
-        for (int timeoutSec : new int[] {5, 15, 30}) {
-            int timeoutMs = timeoutSec * 1_000;
-            options.add(UiOptionItem.from(
-                    getContext().getString(R.string.ui_hide_timeout_sec, timeoutSec),
-                    option -> mGeneralData.setScreensaverTimeoutMs(timeoutMs),
-                    screensaverTimeoutMs == timeoutMs));
-        }
-
-        for (int i = 1; i <= 15; i++) {
-            int timeoutMs = i * 60 * 1_000;
-            options.add(UiOptionItem.from(
-                    getContext().getString(R.string.screen_dimming_timeout_min, i),
-                    option -> mGeneralData.setScreensaverTimeoutMs(timeoutMs),
-                    screensaverTimeoutMs == timeoutMs));
-        }
-
-        settingsPresenter.appendRadioCategory(getContext().getString(R.string.screen_dimming_timeout), options);
-    }
-
     //private void appendTimeFormatCategory(AppDialogPresenter settingsPresenter) {
     //    List<OptionItem> options = new ArrayList<>();
     //
@@ -726,7 +662,7 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
 
         int topButtons = MainUIData.TOP_BUTTON_BROWSE_ACCOUNTS;
         int playerButtons = PlayerTweaksData.PLAYER_BUTTON_PLAY_PAUSE | PlayerTweaksData.PLAYER_BUTTON_NEXT | PlayerTweaksData.PLAYER_BUTTON_PREVIOUS |
-                    PlayerTweaksData.PLAYER_BUTTON_DISLIKE | PlayerTweaksData.PLAYER_BUTTON_LIKE | PlayerTweaksData.PLAYER_BUTTON_SCREEN_DIMMING |
+                    PlayerTweaksData.PLAYER_BUTTON_DISLIKE | PlayerTweaksData.PLAYER_BUTTON_LIKE | PlayerTweaksData.PLAYER_BUTTON_SCREEN_OFF |
                     PlayerTweaksData.PLAYER_BUTTON_SEEK_INTERVAL | PlayerTweaksData.PLAYER_BUTTON_PLAYBACK_QUEUE | PlayerTweaksData.PLAYER_BUTTON_OPEN_CHANNEL |
                     PlayerTweaksData.PLAYER_BUTTON_PIP | PlayerTweaksData.PLAYER_BUTTON_VIDEO_SPEED | PlayerTweaksData.PLAYER_BUTTON_SUBTITLES |
                     PlayerTweaksData.PLAYER_BUTTON_VIDEO_ZOOM | PlayerTweaksData.PLAYER_BUTTON_ADD_TO_PLAYLIST;

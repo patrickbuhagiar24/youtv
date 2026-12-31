@@ -133,7 +133,7 @@ public class ScreensaverManagerTest {
     }
 
     @Test
-    public void resumeRestoresPlaybackAndDimmingPoliciesWithoutStaleCallbacks() {
+    public void resumeRestoresPlaybackPoliciesWithoutStaleCallbacks() {
         ActivityController<HostActivity> controller = Robolectric.buildActivity(HostActivity.class);
         HostActivity activity = controller.setup().get();
         configurePrefs(activity);
@@ -167,7 +167,8 @@ public class ScreensaverManagerTest {
         assertTrue(isScreensaverSuppressed(activity));
 
         advance(DIM_TIMEOUT_MS / 2 + 100L);
-        assertTrue(isDimOverlayVisible(activity));
+        // Idle dimming is gone: the wake lock is released, but nothing is drawn over the screen
+        assertFalse(isDimOverlayVisible(activity));
         assertFalse(isScreensaverSuppressed(activity));
     }
 
@@ -204,8 +205,25 @@ public class ScreensaverManagerTest {
         assertTrue(isScreensaverSuppressed(activity));
 
         advance(DIM_TIMEOUT_MS / 2 + 100L);
-        assertTrue(isDimOverlayVisible(activity));
+        assertFalse(isDimOverlayVisible(activity));
         assertFalse(isScreensaverSuppressed(activity));
+    }
+
+    @Test
+    public void screenOffStillDimsTheScreen() {
+        ActivityController<HostActivity> controller = Robolectric.buildActivity(HostActivity.class);
+        HostActivity activity = controller.setup().get();
+        configurePrefs(activity);
+        ScreensaverManager manager = new ScreensaverManager(activity);
+        drainImmediateTasks();
+
+        manager.disable();
+        drainImmediateTasks();
+        manager.doScreenOff();
+        drainImmediateTasks();
+
+        // Screen off keeps its overlay: it is a separate feature from the removed idle dimming
+        assertTrue(isDimOverlayVisible(activity));
     }
 
     @Test
