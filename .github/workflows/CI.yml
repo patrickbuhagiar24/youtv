@@ -145,7 +145,7 @@ jobs:
       - name: Upload ARMv7 APK
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: SmartTube_${{ steps.get_version.outputs.VERSION_NAME }}_armeabi-v7a
+          name: Youtv_${{ steps.get_version.outputs.VERSION_NAME }}_armeabi-v7a
           path: ./smarttubetv/build/outputs/apk/ststable/release/*.apk
           if-no-files-found: error
 
@@ -159,9 +159,9 @@ jobs:
         run: |
           set -euo pipefail
           apk=$(ls ./smarttubetv/build/outputs/apk/ststable/release/*.apk | head -n 1)
-          cp "$apk" /tmp/SmartTube-armeabi-v7a.apk
-          sha256=$(sha256sum /tmp/SmartTube-armeabi-v7a.apk | awk '{print $1}')
-          size=$(stat -c%s /tmp/SmartTube-armeabi-v7a.apk)
+          cp "$apk" /tmp/Youtv-armeabi-v7a.apk
+          sha256=$(sha256sum /tmp/Youtv-armeabi-v7a.apk | awk '{print $1}')
+          size=$(stat -c%s /tmp/Youtv-armeabi-v7a.apk)
           { echo '{'
             echo "  \"versionCode\": ${VERSION_CODE},"
             echo "  \"versionName\": \"${VERSION_NAME}\","
@@ -170,13 +170,20 @@ jobs:
             echo "  \"applicationId\": \"org.smarttube.stable\","
             echo "  \"minSdk\": 28,"
             echo "  \"abi\": \"armeabi-v7a\","
-            echo "  \"apk\": \"SmartTube-armeabi-v7a.apk\""
+            echo "  \"apk\": \"Youtv-armeabi-v7a.apk\""
             echo '}'
           } > /tmp/update.json
           cat /tmp/update.json
-          gh release view nightly >/dev/null 2>&1 || gh release create nightly --title "SmartTube nightly (armeabi-v7a)" --notes "Rolling build for the companion updater app."
-          gh release upload nightly /tmp/SmartTube-armeabi-v7a.apk /tmp/update.json --clobber
-          gh release edit nightly --title "SmartTube nightly (armeabi-v7a)" --notes "Latest build: ${VERSION_NAME} (versionCode ${VERSION_CODE})"
+          gh release view nightly >/dev/null 2>&1 || gh release create nightly --title "Youtv nightly (armeabi-v7a)" --notes "Rolling build for the companion updater app."
+          gh release upload nightly /tmp/Youtv-armeabi-v7a.apk /tmp/update.json --clobber
+          # Buang asset lama (nama lama / sisa build) supaya updater tidak salah unduh
+          for asset in $(gh release view nightly --json assets -q '.assets[].name'); do
+            case "$asset" in
+              Youtv-armeabi-v7a.apk|update.json) ;;
+              *) gh release delete-asset nightly "$asset" -y >/dev/null 2>&1 || true ;;
+            esac
+          done
+          gh release edit nightly --title "Youtv nightly (armeabi-v7a)" --notes "Latest build: ${VERSION_NAME} (versionCode ${VERSION_CODE})"
           echo "### Update source" >> $GITHUB_STEP_SUMMARY
           echo "Version ${VERSION_NAME} (versionCode ${VERSION_CODE}), sha256 ${sha256}" >> $GITHUB_STEP_SUMMARY
           echo "https://github.com/${GITHUB_REPOSITORY}/releases/tag/nightly" >> $GITHUB_STEP_SUMMARY
