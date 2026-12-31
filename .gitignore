@@ -71,3 +71,9 @@ tmp/
 fabric.properties
 *BAK.java
 hs_err_pid*.log
+
+# Signing material is provided by CI secrets (BASE64_PKCS12_KEYSTORE/PASSWORD_KEYSTORE/ALIAS_KEYSTORE)
+keystore.properties
+*.jks
+*.p12
+signing.p12
