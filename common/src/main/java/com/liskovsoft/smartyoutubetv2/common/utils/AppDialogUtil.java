@@ -64,7 +64,7 @@ public class AppDialogUtil {
     private static final int AUDIO_DELAY_ID = 137;
     private static final int AUDIO_LANGUAGE_ID = 138;
     private static final int PLAYER_SCREEN_TIMEOUT_ID = 139;
-    private static final int PLAYER_SCREEN_DIMMING_ID = 140;
+    private static final int PLAYER_SCREEN_OFF_DIMMING_ID = 140;
     private static final int PLAYER_SPEED_LIST_ID = 141;
     private static final int PLAYER_REMEMBER_SPEED_ID = 142;
     private static final int PLAYER_SPEED_MISC_ID = 143;
@@ -665,9 +665,9 @@ public class AppDialogUtil {
                     playerTweaksData.getScreenOffDimmingPercents() == dimPercents));
         }
 
-        String title = context.getString(R.string.screen_dimming_amount);
+        String title = context.getString(R.string.player_screen_off_dimming);
 
-        return OptionCategory.from(PLAYER_SCREEN_DIMMING_ID, OptionCategory.TYPE_RADIO_LIST, title, options);
+        return OptionCategory.from(PLAYER_SCREEN_OFF_DIMMING_ID, OptionCategory.TYPE_RADIO_LIST, title, options);
     }
 
     @SuppressLint("StringFormatMatches")
@@ -689,7 +689,7 @@ public class AppDialogUtil {
         for (int min : Helpers.range(30, 180, 30)) {
             int timeoutSec = min * 60;
             options.add(UiOptionItem.from(
-                    context.getString(R.string.screen_dimming_timeout_min, min),
+                    context.getString(R.string.screen_off_timeout_min, min),
                     option -> {
                         playerTweaksData.setScreenOffTimeoutSec(timeoutSec);
                         if (onApply != null) {
@@ -699,7 +699,7 @@ public class AppDialogUtil {
                     playerTweaksData.getScreenOffTimeoutSec() == timeoutSec));
         }
 
-        String title = context.getString(R.string.screen_dimming_timeout);
+        String title = context.getString(R.string.player_screen_off_timeout);
 
         return OptionCategory.from(PLAYER_SCREEN_TIMEOUT_ID, OptionCategory.TYPE_RADIO_LIST, title, options);
     }

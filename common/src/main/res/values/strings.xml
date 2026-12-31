@@ -253,7 +253,6 @@
     <string name="hide_shorts">Hide shorts from Subscriptions</string>
     <string name="hide_shorts_channel">Hide shorts from a channel</string>
     <string name="key_remapping">Key remapping</string>
-    <string name="screen_dimming">Screen dimming</string>
     <string name="removed_from_playback_queue">Removed from playback queue</string>
     <string name="added_to_playback_queue">Added to playback queue</string>
     <string name="add_remove_from_playback_queue">Add/Remove from playback queue</string>
@@ -309,7 +308,7 @@
     <string name="auto_frame_rate_sec">%s sec</string>
     <string name="audio_shift_sec">%s sec</string>
     <string name="ui_hide_timeout_sec">%s sec</string>
-    <string name="screen_dimming_timeout_min">%s min</string>
+    <string name="screen_off_timeout_min">%s min</string>
     <string name="mark_all_channels_watched">Mark all channels as watched</string>
     <string name="move_section_up">Move section up</string>
     <string name="move_section_down">Move section down</string>
@@ -702,8 +701,6 @@
     <string name="add_to_subscriptions_group">Add/Remove from subscription group</string>
     <string name="new_subscriptions_group">New group</string>
     <string name="rename_group">Rename the subscription group</string>
-    <string name="screen_dimming_amount">Screen dimming amount</string>
-    <string name="screen_dimming_timeout">Screen dimming timeout</string>
     <string name="playlists_rows">Show Playlists section as rows</string>
     <string name="import_subscriptions_group">Import</string>
     <string name="lb_playback_controls_closed_captioning_disable">Disable Closed Captioning</string>

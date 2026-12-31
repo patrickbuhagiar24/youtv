@@ -44,6 +44,7 @@ public class GeneralData implements ProfileChangeListener {
     private boolean mIsHideShortsFromSubscriptionsEnabled;
     private boolean mIsHideUpcomingEnabled;
     private int mScreensaverTimeoutMs;
+    // Screen dimming was removed; the slot stays so the persisted index layout below doesn't shift
     private int mScreensaverDimmingPercents;
     private boolean mIsProxyEnabled;
     private boolean mIsOkButtonLongPressDisabled;
@@ -217,15 +218,6 @@ public class GeneralData implements ProfileChangeListener {
 
     public void setScreensaverTimeoutMs(int timeoutMs) {
         mScreensaverTimeoutMs = timeoutMs;
-        persistState();
-    }
-
-    public int getScreensaverDimmingPercents() {
-        return mScreensaverDimmingPercents;
-    }
-
-    public void setScreensaverDimmingPercents(int percents) {
-        mScreensaverDimmingPercents = percents;
         persistState();
     }
 
