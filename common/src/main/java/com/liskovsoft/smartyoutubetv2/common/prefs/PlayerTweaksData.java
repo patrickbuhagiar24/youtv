@@ -38,10 +38,9 @@ public class PlayerTweaksData implements ProfileChangeListener {
     public static final int PLAYER_BUTTON_SEEK_INTERVAL = 1 << 20;
     public static final int PLAYER_BUTTON_CHAT = 1 << 22;
     public static final int PLAYER_BUTTON_VIDEO_ROTATE = 1 << 23;
-    public static final int PLAYER_BUTTON_SCREEN_OFF = 1 << 24;
     public static final int PLAYER_BUTTON_SOUND_OFF = 1 << 25;
     public static final int PLAYER_BUTTON_VIDEO_FLIP = 1 << 27;
-    public static final int PLAYER_BUTTON_DEFAULT = PLAYER_BUTTON_SEARCH | PLAYER_BUTTON_PIP | PLAYER_BUTTON_SCREEN_OFF | PLAYER_BUTTON_VIDEO_SPEED |
+    public static final int PLAYER_BUTTON_DEFAULT = PLAYER_BUTTON_SEARCH | PLAYER_BUTTON_PIP | PLAYER_BUTTON_VIDEO_SPEED |
             PLAYER_BUTTON_VIDEO_STATS | PLAYER_BUTTON_OPEN_CHANNEL | PLAYER_BUTTON_SUBTITLES | PLAYER_BUTTON_SUBSCRIBE |
             PLAYER_BUTTON_LIKE | PLAYER_BUTTON_DISLIKE | PLAYER_BUTTON_ADD_TO_PLAYLIST | PLAYER_BUTTON_PLAY_PAUSE |
             PLAYER_BUTTON_REPEAT_MODE | PLAYER_BUTTON_NEXT | PLAYER_BUTTON_PREVIOUS | PLAYER_BUTTON_HIGH_QUALITY |
@@ -83,6 +82,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
     private boolean mUnlockAllFormats;
     private boolean mIsBufferOnStreamsDisabled;
     private boolean mIsSectionPlaylistEnabled;
+    // Screen off was removed; the slots stay so the persisted index layout below doesn't shift
     private boolean mIsScreenOffTimeoutEnabled;
     private boolean mIsBootScreenOffEnabled;
     private int mScreenOffTimeoutSec;
@@ -426,43 +426,6 @@ public class PlayerTweaksData implements ProfileChangeListener {
 
     public void setSectionPlaylistEnabled(boolean enable) {
         mIsSectionPlaylistEnabled = enable;
-        persistData();
-    }
-
-    public boolean isScreenOffTimeoutEnabled() {
-        return mIsScreenOffTimeoutEnabled;
-    }
-
-    public void setScreenOffTimeoutEnabled(boolean enable) {
-        mIsScreenOffTimeoutEnabled = enable;
-        persistData();
-    }
-
-    public int getScreenOffTimeoutSec() {
-        return mScreenOffTimeoutSec;
-    }
-
-    public void setScreenOffTimeoutSec(int timeoutSec) {
-        mScreenOffTimeoutSec = timeoutSec;
-        mIsScreenOffTimeoutEnabled = mIsScreenOffTimeoutEnabled && timeoutSec > 0;
-        persistData();
-    }
-
-    public int getScreenOffDimmingPercents() {
-        return mScreenOffDimmingPercents;
-    }
-
-    public void setScreenOffDimmingPercents(int percents) {
-        mScreenOffDimmingPercents = percents;
-        persistData();
-    }
-
-    public boolean isBootScreenOffEnabled() {
-        return mIsBootScreenOffEnabled && !isScreenOffTimeoutEnabled();
-    }
-
-    public void setBootScreenOffEnabled(boolean enable) {
-        mIsBootScreenOffEnabled = enable;
         persistData();
     }
 

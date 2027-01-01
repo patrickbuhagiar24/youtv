@@ -14,11 +14,7 @@ import com.liskovsoft.mediaserviceinterfaces.SignInService;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Playlist;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.ChannelPresenter;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.ChannelUploadsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.SearchPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.interfaces.Presenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService;
 import com.liskovsoft.smartyoutubetv2.common.app.views.BrowseView;
@@ -103,7 +99,6 @@ public abstract class BasePresenter<T> implements Presenter<T> {
     @Override
     public void onViewInitialized() {
         enableSync();
-        enableScreenOffIfNeeded();
     }
 
     @Override
@@ -129,7 +124,6 @@ public abstract class BasePresenter<T> implements Presenter<T> {
         }
 
         //showBootDialogs();
-        enableScreenOffIfNeeded();
     }
 
     @Override
@@ -205,32 +199,6 @@ public abstract class BasePresenter<T> implements Presenter<T> {
     private void enableSync() {
         if (this instanceof PlaybackPresenter) {
             Playlist.instance().onNewSession();
-        }
-    }
-
-    /**
-     * Seamless behavior with the player screen off feature
-     */
-    private void enableScreenOffIfNeeded() {
-        if (this instanceof BrowsePresenter
-                || this instanceof SearchPresenter
-                || this instanceof ChannelPresenter
-                || this instanceof ChannelUploadsPresenter) {
-            ScreensaverManager manager = getScreensaverManager();
-
-            if (manager == null) {
-                return;
-            }
-
-            if (getPlayerTweaksData().isBootScreenOffEnabled()
-                    && getPlayerTweaksData().getScreenOffTimeoutSec() == 0
-                    && getPlayerTweaksData().getScreenOffDimmingPercents() < 100) {
-                manager.setBlocked(true);
-                manager.doScreenOff();
-            } else {
-                manager.setBlocked(false);
-                manager.enable();
-            }
         }
     }
 

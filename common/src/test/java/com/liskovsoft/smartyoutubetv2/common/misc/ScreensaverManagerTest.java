@@ -2,13 +2,9 @@ package com.liskovsoft.smartyoutubetv2.common.misc;
 
 import android.app.Activity;
 import android.os.Looper;
-import android.view.View;
 import android.view.WindowManager.LayoutParams;
 
-import com.liskovsoft.sharedutils.misc.WeakHashSet;
-import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
-import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import org.junit.After;
@@ -21,35 +17,60 @@ import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowLooper;
 
-import java.lang.reflect.Field;
 import java.time.Duration;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * The manager only owns the wake lock: the app never dims or blanks the screen itself anymore
+ * (Screen dimming and Screen off were removed), so these tests check the keep-screen-on flag only.
+ */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
 public class ScreensaverManagerTest {
-    private static final long DIM_TIMEOUT_MS = 1_000L;
-    private static final long SCREEN_OFF_TIMEOUT_MS = 5_000L;
+    private static final long SCREENSAVER_TIMEOUT_MS = 1_000L;
 
     public static class HostActivity extends Activity {}
 
     public static class BrowseHostActivity extends MotherActivity {}
 
-    public static class PlayerHostActivity extends MotherActivity {}
-
     @Before
-    public void setUp() throws Exception {
-        resetScreensaverRegistry();
+    public void setUp() {
         Utils.sHandler.removeCallbacksAndMessages(null);
     }
 
     @After
-    public void tearDown() throws Exception {
+    public void tearDown() {
         Utils.sHandler.removeCallbacksAndMessages(null);
-        resetScreensaverRegistry();
+    }
+
+    @Test
+    public void constructionHoldsTheWakeLock() {
+        ActivityController<HostActivity> controller = Robolectric.buildActivity(HostActivity.class);
+        HostActivity activity = controller.setup().get();
+        configurePrefs(activity);
+
+        new ScreensaverManager(activity);
+        drainImmediateTasks();
+
+        assertTrue(isScreenKeptOn(activity));
+    }
+
+    @Test
+    public void idleTimeoutReleasesTheWakeLock() {
+        ActivityController<HostActivity> controller = Robolectric.buildActivity(HostActivity.class);
+        HostActivity activity = controller.setup().get();
+        configurePrefs(activity);
+        ScreensaverManager manager = new ScreensaverManager(activity);
+
+        manager.disable();
+        drainImmediateTasks();
+        assertTrue(isScreenKeptOn(activity));
+
+        advance(SCREENSAVER_TIMEOUT_MS + 100L);
+        assertFalse(isScreenKeptOn(activity));
     }
 
     @Test
@@ -61,79 +82,17 @@ public class ScreensaverManagerTest {
 
         manager.disable();
         drainImmediateTasks();
-        assertTrue(isScreensaverSuppressed(activity));
+        assertTrue(isScreenKeptOn(activity));
 
         manager.suspend();
         drainImmediateTasks();
-        advance(DIM_TIMEOUT_MS + SCREEN_OFF_TIMEOUT_MS + 1_000L);
+        advance(SCREENSAVER_TIMEOUT_MS + 1_000L);
 
-        assertFalse(isScreensaverSuppressed(activity));
-        assertFalse(isDimOverlayVisible(activity));
-        assertFalse(manager.isScreenOff());
+        assertFalse(isScreenKeptOn(activity));
     }
 
     @Test
-    public void queuedCallbacksCannotReacquireSuppressionWhileSuspended() throws Exception {
-        ActivityController<HostActivity> pausedController = Robolectric.buildActivity(HostActivity.class);
-        HostActivity pausedActivity = pausedController.setup().get();
-        configurePrefs(pausedActivity);
-        ScreensaverManager paused = new ScreensaverManager(pausedActivity);
-
-        ActivityController<HostActivity> activeController = Robolectric.buildActivity(HostActivity.class);
-        HostActivity activeActivity = activeController.setup().get();
-        configurePrefs(activeActivity);
-        ScreensaverManager active = new ScreensaverManager(activeActivity);
-        drainImmediateTasks();
-
-        paused.disable();
-        paused.suspend();
-
-        paused.enableChecked();
-        paused.disableChecked();
-        paused.doScreenOff();
-        active.disable();
-        drainImmediateTasks();
-        advance(DIM_TIMEOUT_MS + SCREEN_OFF_TIMEOUT_MS + 1_000L);
-
-        assertFalse(isScreensaverSuppressed(pausedActivity));
-        assertFalse(isDimOverlayVisible(pausedActivity));
-        assertFalse(paused.isScreenOff());
-        assertFalse(isRegistryLocked());
-    }
-
-    @Test
-    public void suspendReleasesSuppressionEvenWhenBlocked() {
-        ActivityController<HostActivity> controller = Robolectric.buildActivity(HostActivity.class);
-        HostActivity activity = controller.setup().get();
-        configurePrefs(activity);
-        ScreensaverManager manager = new ScreensaverManager(activity);
-
-        manager.disable();
-        drainImmediateTasks();
-        manager.setBlocked(true);
-
-        manager.suspend();
-        manager.suspend();
-        manager.cleanup();
-        drainImmediateTasks();
-        advance(DIM_TIMEOUT_MS + SCREEN_OFF_TIMEOUT_MS);
-
-        assertFalse(isScreensaverSuppressed(activity));
-        assertFalse(isDimOverlayVisible(activity));
-
-        manager.resume();
-        drainImmediateTasks();
-        // NOTE: changed logic. The blocked mode should hold screensaver after resume.
-        assertTrue(isScreensaverSuppressed(activity));
-
-        manager.setBlocked(false);
-        manager.enable();
-        drainImmediateTasks();
-        assertTrue(isScreensaverSuppressed(activity));
-    }
-
-    @Test
-    public void resumeRestoresPlaybackPoliciesWithoutStaleCallbacks() {
+    public void queuedCallbacksCannotReactivateSuppressionWhileSuspended() {
         ActivityController<HostActivity> controller = Robolectric.buildActivity(HostActivity.class);
         HostActivity activity = controller.setup().get();
         configurePrefs(activity);
@@ -141,35 +100,34 @@ public class ScreensaverManagerTest {
         drainImmediateTasks();
 
         manager.disable();
-        drainImmediateTasks();
-        assertTrue(isScreensaverSuppressed(activity));
-
         manager.suspend();
-        drainImmediateTasks();
-        assertFalse(isScreensaverSuppressed(activity));
 
-        manager.resume();
-        drainImmediateTasks();
+        manager.enableChecked();
         manager.disableChecked();
         drainImmediateTasks();
-        assertTrue(isScreensaverSuppressed(activity));
-        assertFalse(isDimOverlayVisible(activity));
+        advance(SCREENSAVER_TIMEOUT_MS + 1_000L);
+
+        assertFalse(isScreenKeptOn(activity));
+    }
+
+    @Test
+    public void resumeRestoresTheWakeLock() {
+        ActivityController<HostActivity> controller = Robolectric.buildActivity(HostActivity.class);
+        HostActivity activity = controller.setup().get();
+        configurePrefs(activity);
+        ScreensaverManager manager = new ScreensaverManager(activity);
+
+        manager.disable();
+        drainImmediateTasks();
+        assertTrue(isScreenKeptOn(activity));
 
         manager.suspend();
-        manager.resume();
-        manager.enableChecked();
         drainImmediateTasks();
-        assertTrue(isScreensaverSuppressed(activity));
-        assertFalse(isDimOverlayVisible(activity));
+        assertFalse(isScreenKeptOn(activity));
 
-        advance(DIM_TIMEOUT_MS / 2);
-        assertFalse(isDimOverlayVisible(activity));
-        assertTrue(isScreensaverSuppressed(activity));
-
-        advance(DIM_TIMEOUT_MS / 2 + 100L);
-        // Idle dimming is gone: the wake lock is released, but nothing is drawn over the screen
-        assertFalse(isDimOverlayVisible(activity));
-        assertFalse(isScreensaverSuppressed(activity));
+        manager.resume();
+        drainImmediateTasks();
+        assertTrue(isScreenKeptOn(activity));
     }
 
     @Test
@@ -181,14 +139,13 @@ public class ScreensaverManagerTest {
 
         manager.suspend();
         drainImmediateTasks();
-        advance(DIM_TIMEOUT_MS + SCREEN_OFF_TIMEOUT_MS);
+        advance(SCREENSAVER_TIMEOUT_MS + 1_000L);
 
-        assertFalse(isScreensaverSuppressed(activity));
-        assertFalse(isDimOverlayVisible(activity));
+        assertFalse(isScreenKeptOn(activity));
     }
 
     @Test
-    public void rapidPauseResumeDoesNotLeaveStaleDimCallback() {
+    public void rapidPauseResumeDoesNotLeaveStaleReleaseCallback() {
         ActivityController<HostActivity> controller = Robolectric.buildActivity(HostActivity.class);
         HostActivity activity = controller.setup().get();
         configurePrefs(activity);
@@ -200,109 +157,26 @@ public class ScreensaverManagerTest {
         manager.resume();
         drainImmediateTasks();
 
-        advance(DIM_TIMEOUT_MS / 2);
-        assertFalse(isDimOverlayVisible(activity));
-        assertTrue(isScreensaverSuppressed(activity));
+        advance(SCREENSAVER_TIMEOUT_MS / 2);
+        assertTrue(isScreenKeptOn(activity));
 
-        advance(DIM_TIMEOUT_MS / 2 + 100L);
-        assertFalse(isDimOverlayVisible(activity));
-        assertFalse(isScreensaverSuppressed(activity));
+        advance(SCREENSAVER_TIMEOUT_MS / 2 + 100L);
+        assertFalse(isScreenKeptOn(activity));
     }
 
     @Test
-    public void screenOffStillDimsTheScreen() {
+    public void disabledScreensaverKeepsTheScreenOn() {
         ActivityController<HostActivity> controller = Robolectric.buildActivity(HostActivity.class);
         HostActivity activity = controller.setup().get();
         configurePrefs(activity);
+        GeneralData.instance(activity).setScreensaverDisabled(true);
         ScreensaverManager manager = new ScreensaverManager(activity);
-        drainImmediateTasks();
 
         manager.disable();
         drainImmediateTasks();
-        manager.doScreenOff();
-        drainImmediateTasks();
+        advance(SCREENSAVER_TIMEOUT_MS + 1_000L);
 
-        // Screen off keeps its overlay: it is a separate feature from the removed idle dimming
-        assertTrue(isDimOverlayVisible(activity));
-    }
-
-    @Test
-    public void pausedInstanceDoesNotAffectActiveInstanceOrStrandRegistryLock() throws Exception {
-        ActivityController<BrowseHostActivity> browseController =
-                Robolectric.buildActivity(BrowseHostActivity.class);
-        BrowseHostActivity browse = browseController.create().start().resume().get();
-        configurePrefs(browse);
-        ScreensaverManager browseManager = browse.getScreensaverManager();
-        drainImmediateTasks();
-
-        browseController.pause();
-        drainImmediateTasks();
-        assertFalse(isScreensaverSuppressed(browse));
-
-        ActivityController<PlayerHostActivity> playerController =
-                Robolectric.buildActivity(PlayerHostActivity.class);
-        PlayerHostActivity player = playerController.create().start().resume().get();
-        configurePrefs(player);
-        ScreensaverManager playerManager = player.getScreensaverManager();
-        drainImmediateTasks();
-
-        playerManager.disableChecked();
-        drainImmediateTasks();
-        assertTrue(isScreensaverSuppressed(player));
-        assertFalse(isScreensaverSuppressed(browse));
-
-        browseManager.enableChecked();
-        browseManager.disableChecked();
-        browseManager.doScreenOff();
-        drainImmediateTasks();
-        advance(DIM_TIMEOUT_MS + SCREEN_OFF_TIMEOUT_MS);
-
-        assertTrue(isScreensaverSuppressed(player));
-        assertFalse(isScreensaverSuppressed(browse));
-        assertFalse(isDimOverlayVisible(browse));
-        assertFalse(isRegistryLocked());
-
-        playerController.pause();
-        browseController.resume();
-        drainImmediateTasks();
-
-        assertFalse(isScreensaverSuppressed(player));
-        assertFalse(isRegistryLocked());
-
-        playerController.destroy();
-        browseController.destroy();
-        drainImmediateTasks();
-        assertFalse(isRegistryLocked());
-        assertFalse(isScreensaverSuppressed(player));
-        assertFalse(isScreensaverSuppressed(browse));
-    }
-
-    @Test
-    public void unlockCallbackStillRunsAfterSuspend() throws Exception {
-        ActivityController<HostActivity> firstController = Robolectric.buildActivity(HostActivity.class);
-        HostActivity firstActivity = firstController.setup().get();
-        configurePrefs(firstActivity);
-        ScreensaverManager first = new ScreensaverManager(firstActivity);
-
-        ActivityController<HostActivity> secondController = Robolectric.buildActivity(HostActivity.class);
-        HostActivity secondActivity = secondController.setup().get();
-        configurePrefs(secondActivity);
-        ScreensaverManager second = new ScreensaverManager(secondActivity);
-        drainImmediateTasks();
-
-        first.disable();
-        ShadowLooper.shadowMainLooper().runOneTask();
-        assertTrue(isRegistryLocked());
-
-        first.suspend();
-        drainImmediateTasks();
-
-        assertFalse(isRegistryLocked());
-        assertFalse(isScreensaverSuppressed(firstActivity));
-
-        second.disable();
-        drainImmediateTasks();
-        assertTrue(isScreensaverSuppressed(secondActivity));
+        assertTrue(isScreenKeptOn(activity));
     }
 
     @Test
@@ -316,18 +190,17 @@ public class ScreensaverManagerTest {
 
         manager.disable();
         drainImmediateTasks();
-        assertTrue(isScreensaverSuppressed(activity));
+        assertTrue(isScreenKeptOn(activity));
 
         controller.pause();
         drainImmediateTasks();
-        advance(DIM_TIMEOUT_MS + SCREEN_OFF_TIMEOUT_MS);
+        advance(SCREENSAVER_TIMEOUT_MS + 1_000L);
 
-        assertFalse(isScreensaverSuppressed(activity));
-        assertFalse(isDimOverlayVisible(activity));
+        assertFalse(isScreenKeptOn(activity));
     }
 
     @Test
-    public void motherActivityDestroyCleansUpEvenWhenBlocked() {
+    public void motherActivityDestroyStopsManagingTheScreen() {
         ActivityController<BrowseHostActivity> controller =
                 Robolectric.buildActivity(BrowseHostActivity.class);
         BrowseHostActivity activity = controller.create().start().resume().get();
@@ -336,34 +209,23 @@ public class ScreensaverManagerTest {
 
         manager.disable();
         drainImmediateTasks();
-        manager.setBlocked(true);
 
         controller.pause();
         controller.destroy();
         drainImmediateTasks();
-        advance(DIM_TIMEOUT_MS + SCREEN_OFF_TIMEOUT_MS);
+        advance(SCREENSAVER_TIMEOUT_MS + 1_000L);
 
-        assertFalse(isScreensaverSuppressed(activity));
-        assertFalse(isDimOverlayVisible(activity));
+        assertFalse(isScreenKeptOn(activity));
     }
 
     private static void configurePrefs(Activity activity) {
         GeneralData generalData = GeneralData.instance(activity);
-        generalData.setScreensaverTimeoutMs((int) DIM_TIMEOUT_MS);
+        generalData.setScreensaverTimeoutMs((int) SCREENSAVER_TIMEOUT_MS);
         generalData.setScreensaverDisabled(false);
-
-        PlayerTweaksData tweaksData = PlayerTweaksData.instance(activity);
-        tweaksData.setScreenOffTimeoutSec((int) (SCREEN_OFF_TIMEOUT_MS / 1_000L));
-        tweaksData.setScreenOffTimeoutEnabled(true);
     }
 
-    private static boolean isScreensaverSuppressed(Activity activity) {
+    private static boolean isScreenKeptOn(Activity activity) {
         return (activity.getWindow().getAttributes().flags & LayoutParams.FLAG_KEEP_SCREEN_ON) != 0;
-    }
-
-    private static boolean isDimOverlayVisible(Activity activity) {
-        View dimContainer = activity.findViewById(R.id.dim_container);
-        return dimContainer != null && dimContainer.getVisibility() == View.VISIBLE;
     }
 
     private static void drainImmediateTasks() {
@@ -376,26 +238,5 @@ public class ScreensaverManagerTest {
 
     private static void advance(long delayMs) {
         ShadowLooper.shadowMainLooper().idleFor(Duration.ofMillis(delayMs));
-    }
-
-    private static boolean isRegistryLocked() throws Exception {
-        Field field = ScreensaverManager.class.getDeclaredField("sLockInstance");
-        field.setAccessible(true);
-        return field.getBoolean(null);
-    }
-
-    @SuppressWarnings("unchecked")
-    private static void resetScreensaverRegistry() throws Exception {
-        Field lockField = ScreensaverManager.class.getDeclaredField("sLockInstance");
-        lockField.setAccessible(true);
-        lockField.setBoolean(null, false);
-
-        Field instancesField = ScreensaverManager.class.getDeclaredField("sInstances");
-        instancesField.setAccessible(true);
-        WeakHashSet<ScreensaverManager> instances =
-                (WeakHashSet<ScreensaverManager>) instancesField.get(null);
-        if (instances != null) {
-            instances.clear();
-        }
     }
 }
