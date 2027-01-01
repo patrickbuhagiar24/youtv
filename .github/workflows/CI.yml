@@ -96,7 +96,34 @@ jobs:
           if-no-files-found: warn
 
       - name: Run Unit Tests
-        run: ./gradlew :common:testDebugUnitTest --console=plain
+        run: |
+          set -uo pipefail
+
+          if ./gradlew :common:testDebugUnitTest --console=plain; then
+            exit 0
+          fi
+
+          # Log mentah tidak selalu bisa diunduh, jadi tiap tes gagal dipancarkan sebagai annotation.
+          shopt -s nullglob
+          reports=(common/build/test-results/testDebugUnitTest/*.xml)
+
+          if [ ${#reports[@]} -eq 0 ]; then
+            echo "::error::Unit test task gagal sebelum menghasilkan report (cek kompilasi tes)."
+            exit 1
+          fi
+
+          for xml in "${reports[@]}"; do
+            python3 -c '
+          import sys, xml.etree.ElementTree as ET
+          root = ET.parse(sys.argv[1]).getroot()
+          for case in root.iter("testcase"):
+              for problem in list(case.findall("failure")) + list(case.findall("error")):
+                  message = (problem.get("message") or "").replace("\n", " ")[:600]
+                  print("::error::" + str(case.get("classname")) + "." + str(case.get("name")) + " -> " + message)
+          ' "$xml"
+          done
+
+          exit 1
 
       - name: Build with Gradle
         run: ./gradlew clean assembleStstableRelease
