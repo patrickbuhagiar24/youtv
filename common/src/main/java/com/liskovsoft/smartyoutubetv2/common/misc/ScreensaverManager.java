@@ -1,262 +1,115 @@
 package com.liskovsoft.smartyoutubetv2.common.misc;
 
 import android.app.Activity;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
-import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.SignInPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
-import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
-import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
-import com.liskovsoft.sharedutils.misc.WeakHashSet;
 
 import java.lang.ref.WeakReference;
 
+/**
+ * Keeps the screen awake while the app is in use and releases that wake lock once playback is
+ * paused or the UI has been idle for the screensaver timeout.
+ *
+ * <p>The app no longer draws anything over the screen itself: the "Screen dimming" and "Screen off"
+ * features were removed, so what happens to the display after the wake lock is released is decided
+ * by the TV (its own screen timeout or screensaver), not by this app.
+ */
 public class ScreensaverManager {
     private static final String TAG = ScreensaverManager.class.getSimpleName();
-    private static final WeakHashSet<ScreensaverManager> sInstances = new WeakHashSet<>();
-    private static boolean sLockInstance;
     private final WeakReference<Activity> mActivity;
-    private final WeakReference<View> mDimContainer;
-    private final Runnable mDimScreen = this::dimScreen;
-    private final Runnable mUndimScreen = this::undimScreen;
-    private final Runnable mUnlockInstance = () -> sLockInstance = false;
-    private boolean mIsScreenOffMode;
-    private boolean mIsScreenOff;
-    private boolean mIsBlocked;
-    // Distinct from mIsBlocked: lifecycle suspension stops all screensaver management while
-    // the host activity is not in the foreground. Blocked only suppresses user-facing dimming.
+    private final Runnable mReleaseWakeLock = this::releaseWakeLock;
+    private final Runnable mHoldWakeLock = this::holdWakeLock;
+    // Lifecycle suspension stops all screen management while the host activity isn't in the
+    // foreground, so a backgrounded activity can't keep the screen on or fight another one.
     private boolean mIsSuspended;
-    private final Runnable mTimeoutHandler = () -> {
-        // Playing the video and dialog overlay isn't shown
-        if (getViewManager().getTopView() != PlaybackView.class || !getTweaksData().isScreenOffTimeoutEnabled()) {
-            return;
-        }
-
-        if (!getAppDialogPresenter().isDialogShown()) {
-            doScreenOff();
-        } else {
-            // showing dialog... or recheck...
-            enableTimeout();
-        }
-    };
 
     public ScreensaverManager(Activity activity) {
         mActivity = new WeakReference<>(activity);
-        mDimContainer = new WeakReference<>(createDimContainer(activity));
         enable();
-        addToRegistry();
-    }
-
-    private View createDimContainer(Activity activity) {
-        View rootView = activity.getWindow().getDecorView().getRootView();
-
-        View dimContainer = rootView.findViewById(R.id.dim_container);
-
-        if (dimContainer == null) {
-            LayoutInflater layoutInflater = activity.getLayoutInflater();
-            dimContainer = layoutInflater.inflate(R.layout.dim_container, null);
-            if (rootView instanceof ViewGroup) {
-                // NOTE: zoom will be bugged! Frames on top and bottom.
-                // Add negative margin to fix un-proper viewport positioning on some devices
-                // NOTE: below code is not working!!!
-                // NOTE: comment out code below if you don't want this
-                //LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                //        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT);
-                //params.setMargins(-30, -30, -30, -30);
-                //((ViewGroup) rootView).addView(dimContainer, params);
-
-                ((ViewGroup) rootView).addView(dimContainer);
-            }
-        }
-
-        return dimContainer;
     }
 
     /**
-     * Screen off check
+     * Release the wake lock only when nothing is waiting for the user: a visible dialog keeps the
+     * screen on so it doesn't vanish mid-choice.
      */
     public void enableChecked() {
-        // Fix dialog dimming when using the play button on the remote controller.
-        // NOTE: only the last activity will show dimming and in our case the last one is PlaybackActivity
-        if (mIsScreenOffMode || getAppDialogPresenter().isDialogShown()) {
+        if (getAppDialogPresenter().isDialogShown()) {
             return;
         }
 
         enable();
     }
 
-    /**
-     * Screen off check
-     */
     public void disableChecked() {
-        if (mIsScreenOffMode) {
-            return;
-        }
-
         disable();
     }
 
+    /**
+     * Keep the screen awake now and let it sleep again after the screensaver timeout.
+     */
     public void enable() {
         if (mIsSuspended) {
-            return;
-        }
-
-        if (mIsBlocked) {
-            Log.d(TAG, "Screensaver blocked!");
             return;
         }
 
         Log.d(TAG, "Enable screensaver");
 
         disable();
-        int delayMs = getGeneralData().getScreensaverTimeoutMs() == GeneralData.SCREENSAVER_TIMEOUT_NEVER ?
-                10_000 :
-                getGeneralData().getScreensaverTimeoutMs();
-        Utils.postDelayed(mDimScreen, delayMs);
+        Utils.postDelayed(mReleaseWakeLock, getScreensaverTimeoutMs());
     }
 
+    /**
+     * Keep the screen awake and cancel a pending idle release.
+     */
     public void disable() {
         if (mIsSuspended) {
             return;
         }
 
-        if (mIsBlocked) {
-            Log.d(TAG, "Screensaver blocked!");
-            return;
-        }
-
         Log.d(TAG, "Disable screensaver");
-        mIsScreenOffMode = false;
-        Utils.removeCallbacks(mDimScreen);
-        Utils.postDelayed(mUndimScreen, 0);
-    }
 
-    public void doScreenOff() {
-        // Ignore suspend if dialog is opened to apply settings immediately
-        if (mIsSuspended && !getAppDialogPresenter().isDialogShown()) {
-            return;
-        }
-
-        // NOTE: disable will create infinite loop
-        //disable();
-        mIsScreenOffMode = true;
-        Utils.removeCallbacks(mUndimScreen);
-        Utils.postDelayed(mDimScreen, 0);
+        Utils.removeCallbacks(mReleaseWakeLock);
+        Utils.postDelayed(mHoldWakeLock, 0);
     }
 
     /**
-     * Stop managing the screensaver while the host activity is not in the foreground.
-     * Distinct from {@link #setBlocked(boolean)}: blocked only suppresses user-facing dimming,
-     * while suspension always releases wake suppression and ignores later playback events.
+     * Stop managing the screen while the host activity is not in the foreground, and hand the
+     * screensaver back to the system.
      */
     public void suspend() {
         mIsSuspended = true;
-        // Leave mUnlockInstance queued so the shared registry lock cannot be stranded.
-        Utils.removeCallbacks(mDimScreen, mUndimScreen, mTimeoutHandler);
-        if (!mIsBlocked) {
-            hideDimOverlay();
-        }
+        Utils.removeCallbacks(mReleaseWakeLock, mHoldWakeLock);
         enableSystemScreensaver();
     }
 
     /**
-     * Resume the existing dimming policy after the host activity returns to the foreground.
+     * Resume the wake lock policy after the host activity returns to the foreground.
      */
     public void resume() {
         mIsSuspended = false;
         enable();
-        if (mIsBlocked) {
-            disableSystemScreensaver();
-        }
     }
 
     /**
-     * Idempotent cleanup for activity destruction. Releases suppression and drops this instance
-     * from the shared registry without cancelling an in-flight registry unlock.
+     * Idempotent cleanup for activity destruction.
      */
     public void cleanup() {
         suspend();
-        sInstances.remove(this);
     }
 
-    public boolean isScreenOff() {
-        return mIsScreenOff;
-    }
-
-    public void setBlocked(boolean blocked) {
-        mIsBlocked = blocked;
-    }
-
-    private void enableTimeout() {
-        // Playing the video and dialog overlay isn't shown
-        if (getViewManager().getTopView() != PlaybackView.class || !getTweaksData().isScreenOffTimeoutEnabled()) {
-            disableTimeout();
-            return;
-        }
-
-        Log.d(TAG, "Starting auto hide ui timer...");
-        disableTimeout();
-        Utils.postDelayed(mTimeoutHandler, getTweaksData().getScreenOffTimeoutSec() * 1_000L);
-    }
-
-    private void disableTimeout() {
-        Log.d(TAG, "Stopping auto hide ui timer...");
-        Utils.removeCallbacks(mTimeoutHandler);
-    }
-
-    /**
-     * Idle screen dimming was removed: releasing the wake lock makes the TV's own screen timeout
-     * take over. Only the player's screen off feature draws the overlay.
-     */
-    private void dimScreen() {
+    private void releaseWakeLock() {
         showHideScreensaver(true);
-
-        if (mIsScreenOffMode) {
-            showHideDimming(true);
-        }
     }
 
-    private void undimScreen() {
+    private void holdWakeLock() {
         showHideScreensaver(false);
-        showHideDimming(false);
-    }
-
-    private void showHideDimming(boolean show) {
-        Activity activity = mActivity.get();
-        View dimContainer = mDimContainer.get();
-
-        if (activity == null || dimContainer == null) {
-            return;
-        }
-
-        if (!show) {
-            enableTimeout();
-            dimContainer.setVisibility(View.GONE);
-            mIsScreenOff = false;
-            notifyRegistry();
-            return;
-        }
-
-        // The overlay now only serves the player's screen off feature
-        dimContainer.setBackgroundColor(Utils.getColor(activity, R.color.black, getTweaksData().getScreenOffDimmingPercents()));
-        dimContainer.setVisibility(View.VISIBLE);
-
-        mIsScreenOff = getTweaksData().getScreenOffDimmingPercents() == 100;
-
-        if (mIsScreenOff) {
-            hidePlayerOverlay();
-        }
-
-        notifyRegistry();
     }
 
     private void showHideScreensaver(boolean show) {
@@ -266,14 +119,8 @@ public class ScreensaverManager {
             return;
         }
 
-        if (sLockInstance) {
-            Helpers.enableScreensaver(activity);
-            return;
-        }
-
-        // Disable screensaver on certain circumstances
-        // Fix screen off before the video started
-        if (show && (isPlaying() || isSigning() || getGeneralData().isScreensaverDisabled() || (mIsScreenOffMode && getPosition() == 0))) {
+        // Keep the screen awake while playing, signing in, or when the user disabled the screensaver
+        if (show && (isPlaying() || isSigning() || getGeneralData().isScreensaverDisabled())) {
             Helpers.disableScreensaver(activity);
             return;
         }
@@ -283,6 +130,12 @@ public class ScreensaverManager {
         } else {
             Helpers.disableScreensaver(activity);
         }
+    }
+
+    private int getScreensaverTimeoutMs() {
+        int timeoutMs = getGeneralData().getScreensaverTimeoutMs();
+
+        return timeoutMs == GeneralData.SCREENSAVER_TIMEOUT_NEVER ? 10_000 : timeoutMs;
     }
 
     private boolean isPlaying() {
@@ -296,18 +149,6 @@ public class ScreensaverManager {
         return playbackView != null && !playbackView.isEmbedMuted() && playbackView.isPlaying();
     }
 
-    private long getPosition() {
-        Activity activity = mActivity.get();
-
-        if (activity == null) {
-            return 0;
-        }
-
-        PlaybackView playbackView = PlaybackPresenter.instance(activity).getView();
-        // Fix screen off before the video started
-        return playbackView != null ? playbackView.getPositionMs() : 0;
-    }
-
     private boolean isSigning() {
         Activity activity = mActivity.get();
 
@@ -318,34 +159,6 @@ public class ScreensaverManager {
         return SignInPresenter.instance(activity).getView() != null;
     }
 
-    private void hidePlayerOverlay() {
-        Activity activity = mActivity.get();
-
-        if (activity == null) {
-            return;
-        }
-
-        PlaybackView playbackView = PlaybackPresenter.instance(activity).getView();
-
-        if (playbackView != null) {
-            playbackView.showOverlay(false);
-        }
-    }
-
-    /**
-     * Hide the dim overlay without going through {@link #undimScreen()}, which would
-     * reacquire wake suppression via {@link Helpers#disableScreensaver(Activity)}.
-     */
-    private void hideDimOverlay() {
-        View dimContainer = mDimContainer.get();
-
-        if (dimContainer != null) {
-            dimContainer.setVisibility(View.GONE);
-        }
-
-        mIsScreenOff = false;
-    }
-
     private void enableSystemScreensaver() {
         Activity activity = mActivity.get();
 
@@ -354,44 +167,8 @@ public class ScreensaverManager {
         }
     }
 
-    private void disableSystemScreensaver() {
-        Activity activity = mActivity.get();
-
-        if (activity != null) {
-            Helpers.disableScreensaver(activity);
-        }
-    }
-
-    private void addToRegistry() {
-        sInstances.add(this);
-    }
-
-    private void notifyRegistry() {
-        if (mIsSuspended || sLockInstance) {
-            return;
-        }
-
-        sLockInstance = true;
-
-        sInstances.forEach(item -> {
-            if (item != this) {
-                item.disableChecked();
-            }
-        });
-
-        Utils.postDelayed(mUnlockInstance, 0);
-    }
-
     private AppDialogPresenter getAppDialogPresenter() {
         return AppDialogPresenter.instance(mActivity.get());
-    }
-
-    private ViewManager getViewManager() {
-        return ViewManager.instance(mActivity.get());
-    }
-
-    private PlayerTweaksData getTweaksData() {
-        return PlayerTweaksData.instance(mActivity.get());
     }
 
     private GeneralData getGeneralData() {

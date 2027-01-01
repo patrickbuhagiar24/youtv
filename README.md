@@ -79,7 +79,7 @@ You can use either of the following methods to install the app:
 
 **Troubleshooting:** See device specific notes below. If installation fails, either your **disk space is full** or the APK file didn't download correctly; clear up space and try downloading again. If the app installed, but crashes when opening, make sure to install it to internal memory, not to an SD card / external storage.
 
-**This build has no built-in updater.** Every merge to `master` publishes the [`nightly` release](https://github.com/patrickbuhagiar24/Youtv/releases/tag/nightly) with the APK and an `update.json` (`versionCode`, `versionName`, `sha256`, `size`) meant for a companion updater app. You can also install a newer APK over the old one manually — the signing key never changes, so no uninstall is needed.
+**This build has no built-in updater.** Every merge to `master` publishes the [`nightly` release](https://github.com/patrickbuhagiar24/Youtv/releases/tag/nightly) with the APK and a 2-field `update.json` (`versionCode`, `sha256`) meant for the [Apup](https://github.com/patrickbuhagiar24/apup) updater app. You can also install a newer APK over the old one manually — the signing key never changes, so no uninstall is needed.
 
 > latest APK: [Youtv-armeabi-v7a.apk](https://github.com/patrickbuhagiar24/Youtv/releases/download/nightly/Youtv-armeabi-v7a.apk)
 >

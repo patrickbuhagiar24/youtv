@@ -800,16 +800,6 @@ public class Utils {
         }
     }
 
-    public static boolean isScreenOff(Context activity) {
-        if (activity instanceof MotherActivity) {
-            ScreensaverManager manager = ((MotherActivity) activity).getScreensaverManager();
-
-            return manager != null && manager.isScreenOff();
-        }
-
-        return false;
-    }
-
     public static boolean isHardScreenOff(Context context) {
         if (context == null) {
             return false;
