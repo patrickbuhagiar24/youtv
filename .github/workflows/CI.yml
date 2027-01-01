@@ -98,27 +98,35 @@ jobs:
       - name: Run Unit Tests
         run: |
           set -uo pipefail
+          log=/tmp/unit-tests.log
 
-          if ./gradlew :common:testDebugUnitTest --console=plain; then
-            exit 0
-          fi
+          # Log mentah tidak selalu bisa diunduh, jadi baris pentingnya dipancarkan sebagai annotation
+          annotate() {
+            grep -E "error:|> Task .* FAILED|failing tests|FAILED$" "$log" | head -25 | while IFS= read -r line; do
+              echo "::error::${line}"
+            done
+          }
 
-          # Log mentah tidak selalu bisa diunduh, jadi tiap tes gagal dipancarkan sebagai annotation.
-          shopt -s nullglob
-          reports=(common/build/test-results/testDebugUnitTest/*.xml)
-
-          if [ ${#reports[@]} -eq 0 ]; then
-            echo "::error::Unit test task gagal sebelum menghasilkan report (cek kompilasi tes)."
+          if ! ./gradlew :common:compileDebugUnitTestJavaWithJavac --console=plain > "$log" 2>&1; then
+            echo "::error::Kompilasi sumber unit test gagal"
+            annotate
             exit 1
           fi
 
-          for xml in "${reports[@]}"; do
+          if ./gradlew :common:testDebugUnitTest --console=plain > "$log" 2>&1; then
+            exit 0
+          fi
+
+          annotate
+
+          shopt -s nullglob
+          for xml in common/build/test-results/testDebugUnitTest/*.xml; do
             python3 -c '
           import sys, xml.etree.ElementTree as ET
           root = ET.parse(sys.argv[1]).getroot()
           for case in root.iter("testcase"):
               for problem in list(case.findall("failure")) + list(case.findall("error")):
-                  message = (problem.get("message") or "").replace("\n", " ")[:600]
+                  message = (problem.get("message") or "").replace(chr(10), " ")[:600]
                   print("::error::" + str(case.get("classname")) + "." + str(case.get("name")) + " -> " + message)
           ' "$xml"
           done
