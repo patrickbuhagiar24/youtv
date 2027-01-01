@@ -117,8 +117,6 @@ jobs:
             exit 0
           fi
 
-          annotate
-
           python3 -c '
           import glob, re, xml.etree.ElementTree as ET
           details = []
