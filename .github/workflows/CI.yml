@@ -100,7 +100,7 @@ jobs:
           set -uo pipefail
           log=/tmp/unit-tests.log
 
-          # Log mentah tidak selalu bisa diunduh, jadi baris pentingnya dipancarkan sebagai annotation
+          # Log mentah tidak selalu bisa diunduh, jadi ringkasan kegagalan dipancarkan sebagai annotation
           annotate() {
             grep -E "error:|> Task .* FAILED|failing tests|FAILED$" "$log" | head -25 | while IFS= read -r line; do
               echo "::error::${line}"
@@ -119,17 +119,31 @@ jobs:
 
           annotate
 
-          shopt -s nullglob
-          for xml in common/build/test-results/testDebugUnitTest/*.xml; do
-            python3 -c '
-          import sys, xml.etree.ElementTree as ET
-          root = ET.parse(sys.argv[1]).getroot()
-          for case in root.iter("testcase"):
-              for problem in list(case.findall("failure")) + list(case.findall("error")):
-                  message = (problem.get("message") or "").replace(chr(10), " ")[:600]
-                  print("::error::" + str(case.get("classname")) + "." + str(case.get("name")) + " -> " + message)
-          ' "$xml"
-          done
+          python3 -c '
+          import glob, re, xml.etree.ElementTree as ET
+          details = []
+          files = sorted(glob.glob("common/build/test-results/**/*.xml", recursive=True))
+          for path in files:
+              try:
+                  root = ET.parse(path).getroot()
+              except Exception as exc:
+                  details.append("PARSE " + path + ": " + str(exc))
+                  continue
+              for case in root.iter("testcase"):
+                  for problem in list(case.findall("failure")) + list(case.findall("error")):
+                      message = (problem.get("message") or "").replace(chr(10), " ")
+                      trace = (problem.text or "").strip().split(chr(10))[:3]
+                      details.append(str(case.get("name")) + ": " + message[:300] + " | " + " ".join(trace)[:400])
+          if not details:
+              tail = ""
+              try:
+                  with open("/tmp/unit-tests.log") as handle:
+                      tail = " ".join(handle.read().splitlines()[-15:])
+              except OSError:
+                  pass
+              details.append("tidak ada failure terbaca. XML: " + str(files[:10]) + " LOG: " + tail[:1500])
+          print("::error::" + "%0A".join(details)[:6000].replace(chr(10), "%0A"))
+          '
 
           exit 1
 
